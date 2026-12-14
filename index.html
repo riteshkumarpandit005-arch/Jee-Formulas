@@ -20,8 +20,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="JEE Sprint" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%234f46e5'/%3E%3Ctext x='64' y='84' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='900' font-size='64' fill='white'%3Efx%3C/text%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%234f46e5'/%3E%3Ctext x='64' y='84' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='900' font-size='64' fill='white'%3Efx%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png" />
   <title>JEE Formula Sprint — 4,525 JEE Main &amp; Advanced Formulas &amp; NCERT Traps</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -367,6 +367,10 @@
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5">
     <!-- Home View -->
     <section id="homeView" class="space-y-6 fade-in">
+      <div id="trialStatusBanner" class="hidden rounded-2xl border border-indigo-200 bg-gradient-to-r from-indigo-50 via-violet-50 to-amber-50 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 shadow-xs">
+        <div class="text-xs sm:text-sm text-slate-800 leading-snug" id="trialStatusBannerText"></div>
+        <button id="trialBannerUpgradeBtn" type="button" class="shrink-0 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs">💎 Unlock Forever (₹99)</button>
+      </div>
       <div id="heroBanner" class="bg-gradient-to-br from-indigo-600 via-indigo-700 to-violet-700 rounded-2xl p-5 sm:p-6 text-white shadow-md transition-all">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
@@ -963,6 +967,7 @@
               <div class="text-xs text-slate-500">Signed in as</div>
               <div id="authUserEmailText" class="font-bold text-slate-900 truncate"></div>
               <div id="authPlanBadge" class="inline-block mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700">Free Plan</div>
+              <div id="authTrialNote" class="hidden text-xs text-indigo-700 font-medium mt-2"></div>
             </div>
             <div class="flex gap-2">
               <button id="authSyncNowBtn" type="button" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100">☁️ Sync Now</button>
@@ -2392,8 +2397,48 @@
       return Boolean(authState.enabled && sbClient);
     }
 
+    function getTrialInfo() {
+      const u = authState.user;
+      if (!u || !u.created_at) return { active: false, expired: false, daysLeft: 0, hoursLeft: 0, label: '' };
+      const createdMs = Date.parse(u.created_at);
+      if (!Number.isFinite(createdMs)) return { active: false, expired: false, daysLeft: 0, hoursLeft: 0, label: '' };
+      const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+      const remMs = (createdMs + sevenDaysMs) - Date.now();
+      if (remMs > 0) {
+        const daysLeft = Math.ceil(remMs / (24 * 60 * 60 * 1000));
+        const hoursLeft = Math.ceil(remMs / (60 * 60 * 1000));
+        const label = hoursLeft <= 24
+          ? `${hoursLeft} hour${hoursLeft === 1 ? '' : 's'}`
+          : `${daysLeft} day${daysLeft === 1 ? '' : 's'}`;
+        return { active: true, expired: false, daysLeft, hoursLeft, label };
+      }
+      return { active: false, expired: true, daysLeft: 0, hoursLeft: 0, label: '' };
+    }
+
+    function hasProAccess() {
+      return Boolean(authState.isPro || getTrialInfo().active);
+    }
+
+    let lastTrialToastUid = null;
+    function showTrialWelcomeToast() {
+      if (!authState.user || authState.isPro) return;
+      if (lastTrialToastUid === authState.user.id) return;
+      const t = getTrialInfo();
+      const toast = document.getElementById('trialWelcomeToast');
+      const txt = document.getElementById('trialWelcomeToastText');
+      if (!toast || !txt) return;
+      lastTrialToastUid = authState.user.id;
+      if (t.active) {
+        txt.innerHTML = `🎁 <b>Welcome! Full Pro Preview Unlocked</b> — You have <b>${t.label}</b> left in your 7-day free trial to explore all 4,525+ Qs &amp; modes. After 7 days, standard free limits apply unless you upgrade.`;
+      } else {
+        txt.innerHTML = `⏳ <b>7-Day Pro Trial Ended</b> — Your account is now on the Free Plan (Set 1 &amp; 2-Min Sprint). Unlock Pro forever anytime for ₹99.`;
+      }
+      toast.classList.remove('hidden');
+      setTimeout(() => { toast.classList.add('hidden'); }, 7500);
+    }
+
     function isQuizUnlocked(quiz) {
-      if (!isCommercialActive() || authState.isPro) return true;
+      if (!isCommercialActive() || hasProAccess()) return true;
       if (!quiz) return true;
       if (!quiz.parentChapterId) {
         return Number(quiz.number) <= 3; // Section A: Sets 1-3 free
@@ -2402,7 +2447,7 @@
     }
 
     function isIdleModeUnlocked(mode) {
-      if (!isCommercialActive() || authState.isPro) return true;
+      if (!isCommercialActive() || hasProAccess()) return true;
       return mode === 'sprint' || mode === 'daily15';
     }
 
@@ -2463,25 +2508,60 @@
       const badgeEl = document.getElementById('authPlanBadge');
       const cfg = window.APP_CONFIG || {};
 
+      const trial = getTrialInfo();
+      const trialBanner = document.getElementById('trialStatusBanner');
+      const trialBannerTxt = document.getElementById('trialStatusBannerText');
+      const trialNote = document.getElementById('authTrialNote');
+
       if (proBtn) proBtn.classList.toggle('hidden', !isCommercialActive() || authState.isPro);
       const isAdmin = Boolean(authState.user && cfg.ADMIN_EMAIL && authState.user.email && authState.user.email.toLowerCase() === cfg.ADMIN_EMAIL.toLowerCase());
       if (admBtn) admBtn.classList.toggle('hidden', !isAdmin);
 
       if (authState.user) {
-        if (authLbl) authLbl.textContent = authState.isPro ? 'Pro ✓' : 'Account';
+        if (authLbl) authLbl.textContent = authState.isPro ? 'Pro ✓' : (trial.active ? `Trial · ${trial.daysLeft}d` : 'Account');
         if (outBox) outBox.classList.add('hidden');
         if (inBox) inBox.classList.remove('hidden');
         if (emailEl) emailEl.textContent = authState.user.email || 'Student';
         if (badgeEl) {
-          badgeEl.textContent = authState.isPro ? '💎 Pro Unlocked' : (authState.pendingUtr ? '⏳ Payment Pending' : 'Free Plan');
+          badgeEl.textContent = authState.isPro
+            ? '💎 Pro Unlocked'
+            : (authState.pendingUtr
+              ? '⏳ Payment Pending'
+              : (trial.active ? `🎁 7-Day Pro Trial (${trial.label} left)` : 'Free Plan (Trial Ended)'));
           badgeEl.className = authState.isPro
             ? 'inline-block mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800'
-            : 'inline-block mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700';
+            : (trial.active
+              ? 'inline-block mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-800'
+              : 'inline-block mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700');
+        }
+        if (trialNote) {
+          if (!authState.isPro && trial.active) {
+            trialNote.textContent = `You have ${trial.label} remaining on your full Pro preview. After 7 days, all Pro-only sets & modes lock back to the standard Free plan.`;
+            trialNote.classList.remove('hidden');
+          } else if (!authState.isPro && trial.expired) {
+            trialNote.textContent = 'Your 7-day Pro preview has ended. Upgrade once (₹99) to unlock everything permanently.';
+            trialNote.classList.remove('hidden');
+          } else {
+            trialNote.classList.add('hidden');
+          }
+        }
+        if (trialBanner && trialBannerTxt) {
+          if (!authState.isPro && trial.active) {
+            trialBannerTxt.innerHTML = `🎁 <b>7-Day Pro Preview Active:</b> <b>${trial.label} left</b> — every chapter set &amp; revision mode is unlocked! After 7 days, it reverts to the free plan.`;
+            trialBanner.classList.remove('hidden');
+          } else if (!authState.isPro && trial.expired) {
+            trialBannerTxt.innerHTML = `⏳ <b>Your 7-day Pro preview has ended</b> — Free Plan is active. Unlock all 78 chapters &amp; 11 modes forever for ₹99.`;
+            trialBanner.classList.remove('hidden');
+          } else {
+            trialBanner.classList.add('hidden');
+          }
         }
       } else {
         if (authLbl) authLbl.textContent = 'Login';
         if (outBox) outBox.classList.remove('hidden');
         if (inBox) inBox.classList.add('hidden');
+        if (trialNote) trialNote.classList.add('hidden');
+        if (trialBanner) trialBanner.classList.add('hidden');
       }
     }
 
@@ -2653,7 +2733,7 @@
             const { error: e1 } = await sbClient.from('payment_requests').update({ status: 'rejected', reviewed_at: new Date().toISOString() }).eq('id', reqId);
             if (e1) { btn.disabled = false; btn.textContent = '✕ Reject'; showAdminErr('Reject error: ' + e1.message); return; }
           }
-          if (currentUser && uid === currentUser.id) { await syncCloudLoad(); }
+          if (authState.user && uid === authState.user.id) { await syncCloudLoad(); }
           openAdminModal();
         });
       });
@@ -2675,7 +2755,7 @@
             showAdminErr('Update failed: ' + error.message);
             return;
           }
-          if (currentUser && uid === currentUser.id) { await syncCloudLoad(); }
+          if (authState.user && uid === authState.user.id) { await syncCloudLoad(); }
           openAdminModal();
         });
       });
@@ -2697,7 +2777,9 @@
         sbClient.auth.onAuthStateChange((_ev, session) => {
           authState.user = session ? session.user : null;
           updateAuthUI();
-          if (authState.user) syncCloudLoad();
+          if (authState.user) {
+            syncCloudLoad().then(() => showTrialWelcomeToast());
+          }
         });
       } else {
         authState.enabled = false;
@@ -2723,6 +2805,8 @@
       document.getElementById('closeProModalBtn')?.addEventListener('click', () => proModal?.classList.add('hidden'));
       document.getElementById('openAdminBtn')?.addEventListener('click', openAdminModal);
       document.getElementById('closeAdminModalBtn')?.addEventListener('click', () => adminModal?.classList.add('hidden'));
+      document.getElementById('trialBannerUpgradeBtn')?.addEventListener('click', openProModal);
+      document.getElementById('closeTrialToastBtn')?.addEventListener('click', () => document.getElementById('trialWelcomeToast')?.classList.add('hidden'));
       document.getElementById('refreshAdminModalBtn')?.addEventListener('click', openAdminModal);
       if (window.matchMedia) {
         const mq = window.matchMedia('(prefers-color-scheme: dark)');
@@ -2775,7 +2859,7 @@
         const password = document.getElementById('authPasswordInput').value;
         const { error } = await sbClient.auth.signUp({ email, password });
         if (error) showAuthMsg(error.message, false);
-        else showAuthMsg('Account created! Check your email if confirmation is enabled, or log in.', true);
+        else showAuthMsg('Account created! Your 7-day full Pro preview starts now — log in to start!', true);
       });
 
       document.getElementById('authGoogleBtn')?.addEventListener('click', async () => {
@@ -5994,5 +6078,9 @@ if ('serviceWorker' in navigator) {
   });
 }
 </script>
+  <div id="trialWelcomeToast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 max-w-md w-[92%] rounded-2xl bg-slate-900 text-white px-4 py-3 shadow-2xl border border-indigo-400/40 flex items-start justify-between gap-3">
+    <div id="trialWelcomeToastText" class="text-xs sm:text-sm leading-snug"></div>
+    <button id="closeTrialToastBtn" type="button" class="shrink-0 text-slate-400 hover:text-white text-xs font-bold px-1.5 py-0.5">✕</button>
+  </div>
 </body>
 </html>
