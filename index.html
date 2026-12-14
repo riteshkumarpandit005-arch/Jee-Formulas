@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="google-site-verification" content="it_rbp-WZKGZbd7JxbSUwq9b_e3E2hewi589tnjMthY" />
   <meta name="description" content="JEE Formula Sprint: 4,525+ JEE Main &amp; Advanced formula quizzes, NCERT trap questions, 60s Blitz, Swipe Cards, and offline PWA across all 78 Physics, Chemistry &amp; Maths chapters." />
   <meta name="keywords" content="JEE formula quiz, JEE Main formulas, JEE Advanced formula revision, NCERT trap questions JEE, Physics Chemistry Maths formula app, JEE revision PWA" />
@@ -209,6 +209,18 @@
       75% { transform: translateX(5px); }
     }
     .shake-x { animation: shakeX 0.25s ease; }
+
+    /* Auto-rotate / Landscape mobile responsiveness & safe-area support */
+    body {
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+    @media (orientation: landscape) and (max-height: 540px) {
+      header.glass-hdr > div { padding-top: 0.4rem !important; padding-bottom: 0.4rem !important; }
+      main { padding-top: 0.75rem !important; padding-bottom: 1.5rem !important; }
+      #optionsContainer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+      #adminModal > div, #analyticsModal > div, #proModal > div, #authModal > div { max-height: 92vh !important; }
+    }
   </style>
   <!-- Commercial Config (Edit these 6 values before uploading!) -->
   <script>
@@ -279,6 +291,7 @@
           <div>
             <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Appearance Theme</div>
             <div class="grid grid-cols-2 gap-1.5 text-xs font-semibold">
+              <button type="button" data-set-theme="auto" class="col-span-2 theme-opt-btn px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100">🔄 Auto (Follow Phone)</button>
               <button type="button" data-set-theme="light" class="theme-opt-btn px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100">☀️ Light</button>
               <button type="button" data-set-theme="sepia" class="theme-opt-btn px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100">📜 Sepia</button>
               <button type="button" data-set-theme="dark" class="theme-opt-btn px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100">🌙 Dark</button>
@@ -1590,7 +1603,7 @@
       mistakeIds: [],
       timerMode: 'normal',
       darkMode: false,
-      theme: 'light',
+      theme: 'auto',
       fontSize: 'md',
       soundEnabled: true,
       notes: {},
@@ -2228,22 +2241,44 @@
       if (launchBtn) launchBtn.disabled = ctState.selectedIds.size === 0;
     }
 
+    function getResolvedTheme(pref) {
+      const p = pref || 'auto';
+      if (p === 'auto') {
+        const sysDark = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        return sysDark ? 'dark' : 'light';
+      }
+      return p;
+    }
+
     function applyThemeAndTimerUI() {
-      const t = state.theme || (state.darkMode ? 'dark' : 'light');
+      const pref = state.theme || (state.darkMode ? 'dark' : 'auto');
+      const t = getResolvedTheme(pref);
       const root = document.documentElement;
       root.classList.remove('dark-mode', 'theme-sepia', 'theme-dark', 'theme-amoled');
       if (t === 'sepia') root.classList.add('theme-sepia');
       else if (t === 'dark') root.classList.add('dark-mode', 'theme-dark');
       else if (t === 'amoled') root.classList.add('dark-mode', 'theme-amoled');
       state.darkMode = (t === 'dark' || t === 'amoled');
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) {
+        metaTheme.setAttribute('content', t === 'amoled' ? '#000000' : (t === 'dark' ? '#0b1120' : (t === 'sepia' ? '#f8f1e3' : '#4f46e5')));
+      }
+      document.querySelectorAll('.theme-opt-btn').forEach(btn => {
+        const active = (btn.dataset.setTheme || 'auto') === pref;
+        const spanCls = btn.dataset.setTheme === 'auto' ? 'col-span-2 ' : '';
+        btn.className = active
+          ? spanCls + 'theme-opt-btn px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white font-bold'
+          : spanCls + 'theme-opt-btn px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100';
+      });
       const dmBtn = document.getElementById('darkModeBtn');
       const labels = {
+        auto: (t === 'dark' ? '🌙' : '☀️') + ' <span class="hidden md:inline">Auto</span>',
         light: '☀️ <span class="hidden md:inline">Light</span>',
         sepia: '📜 <span class="hidden md:inline">Sepia</span>',
         dark: '🌙 <span class="hidden md:inline">Dark</span>',
         amoled: '🖤 <span class="hidden md:inline">AMOLED</span>'
       };
-      if (dmBtn) dmBtn.innerHTML = labels[t] || labels.light;
+      if (dmBtn) dmBtn.innerHTML = labels[pref] || labels.auto;
       root.classList.remove('font-sm', 'font-md', 'font-lg');
       root.classList.add('font-' + (state.fontSize || 'md'));
       document.querySelectorAll('.font-opt-btn').forEach(btn => {
@@ -2591,18 +2626,34 @@
         });
       });
 
+      const showAdminErr = (msg) => {
+        let errEl = body.querySelector('#adminActionErr');
+        if (!errEl) {
+          errEl = document.createElement('div');
+          errEl.id = 'adminActionErr';
+          errEl.className = 'p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700';
+          body.prepend(errEl);
+        }
+        errEl.textContent = msg;
+      };
+
       body.querySelectorAll('[data-adm-act]').forEach(btn => {
         btn.addEventListener('click', async () => {
           const act = btn.dataset.admAct;
           const reqId = Number(btn.dataset.reqId);
           const uid = btn.dataset.uid;
           btn.disabled = true;
+          btn.textContent = 'Saving...';
           if (act === 'approve') {
-            await sbClient.from('payment_requests').update({ status: 'approved', reviewed_at: new Date().toISOString() }).eq('id', reqId);
-            await sbClient.from('user_profiles').update({ is_pro: true, pro_activated_at: new Date().toISOString() }).eq('id', uid);
+            const { error: e1 } = await sbClient.from('payment_requests').update({ status: 'approved', reviewed_at: new Date().toISOString() }).eq('id', reqId);
+            if (e1) { btn.disabled = false; btn.textContent = '✓ Approve Pro'; showAdminErr('Approve error: ' + e1.message); return; }
+            const { error: e2 } = await sbClient.from('user_profiles').update({ is_pro: true, pro_activated_at: new Date().toISOString() }).eq('id', uid);
+            if (e2) { btn.disabled = false; btn.textContent = '✓ Approve Pro'; showAdminErr('Profile update error: ' + e2.message); return; }
           } else {
-            await sbClient.from('payment_requests').update({ status: 'rejected', reviewed_at: new Date().toISOString() }).eq('id', reqId);
+            const { error: e1 } = await sbClient.from('payment_requests').update({ status: 'rejected', reviewed_at: new Date().toISOString() }).eq('id', reqId);
+            if (e1) { btn.disabled = false; btn.textContent = '✕ Reject'; showAdminErr('Reject error: ' + e1.message); return; }
           }
+          if (currentUser && uid === currentUser.id) { await syncCloudLoad(); }
           openAdminModal();
         });
       });
@@ -2611,11 +2662,20 @@
         btn.addEventListener('click', async () => {
           const uid = btn.dataset.admUserToggle;
           const nextPro = btn.dataset.nextPro === 'true';
+          const origTxt = btn.textContent;
           btn.disabled = true;
-          await sbClient.from('user_profiles').update({
+          btn.textContent = '...';
+          const { error } = await sbClient.from('user_profiles').update({
             is_pro: nextPro,
             pro_activated_at: nextPro ? new Date().toISOString() : null
           }).eq('id', uid);
+          if (error) {
+            btn.disabled = false;
+            btn.textContent = origTxt;
+            showAdminErr('Update failed: ' + error.message);
+            return;
+          }
+          if (currentUser && uid === currentUser.id) { await syncCloudLoad(); }
           openAdminModal();
         });
       });
@@ -2664,6 +2724,12 @@
       document.getElementById('openAdminBtn')?.addEventListener('click', openAdminModal);
       document.getElementById('closeAdminModalBtn')?.addEventListener('click', () => adminModal?.classList.add('hidden'));
       document.getElementById('refreshAdminModalBtn')?.addEventListener('click', openAdminModal);
+      if (window.matchMedia) {
+        const mq = window.matchMedia('(prefers-color-scheme: dark)');
+        const onSysTheme = () => { if ((state.theme || 'auto') === 'auto') applyThemeAndTimerUI(); };
+        if (mq.addEventListener) mq.addEventListener('change', onSysTheme);
+        else if (mq.addListener) mq.addListener(onSysTheme);
+      }
       document.getElementById('shareScoreBtn')?.addEventListener('click', async () => {
         const title = document.getElementById('resultQuizTitle')?.textContent?.trim() || 'JEE Formula Sprint';
         const score = document.getElementById('resultScoreBig')?.textContent?.trim() || '';
