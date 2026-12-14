@@ -3,6 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="it_rbp-WZKGZbd7JxbSUwq9b_e3E2hewi589tnjMthY" />
+  <meta name="description" content="JEE Formula Sprint: 4,525+ JEE Main &amp; Advanced formula quizzes, NCERT trap questions, 60s Blitz, Swipe Cards, and offline PWA across all 78 Physics, Chemistry &amp; Maths chapters." />
+  <meta name="keywords" content="JEE formula quiz, JEE Main formulas, JEE Advanced formula revision, NCERT trap questions JEE, Physics Chemistry Maths formula app, JEE revision PWA" />
+  <link rel="canonical" href="https://jee-formulas.pages.dev/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://jee-formulas.pages.dev/" />
+  <meta property="og:title" content="JEE Formula Sprint — 4,525 Formulas &amp; NCERT Traps" />
+  <meta property="og:description" content="Master all 78 JEE PCM chapters with 4,525+ formula &amp; NCERT trap questions, 60s Blitz, Swipe Cards, and offline PWA mode." />
+  <meta property="og:image" content="https://jee-formulas.pages.dev/icon-512.png" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="JEE Formula Sprint — 4,525 Formulas &amp; NCERT Traps" />
+  <meta name="twitter:description" content="Master all 78 JEE PCM chapters with 4,525+ formula &amp; NCERT trap questions, 60s Blitz &amp; Swipe Cards." />
   <meta name="theme-color" content="#4f46e5" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -10,7 +22,7 @@
   <meta name="apple-mobile-web-app-title" content="JEE Sprint" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%234f46e5'/%3E%3Ctext x='64' y='84' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='900' font-size='64' fill='white'%3Efx%3C/text%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%234f46e5'/%3E%3Ctext x='64' y='84' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='900' font-size='64' fill='white'%3Efx%3C/text%3E%3C/svg%3E" />
-  <title>JEE Formula Sprint — 5 Interactive Quizzes (125 Questions)</title>
+  <title>JEE Formula Sprint — 4,525 JEE Main &amp; Advanced Formulas &amp; NCERT Traps</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -761,7 +773,9 @@
           <button id="resultTopBackBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-100 text-xs font-bold text-slate-700 hover:text-indigo-700 border border-slate-200 transition-colors">
             ← Back to Sets
           </button>
-          <span class="text-xs text-slate-400 font-medium">Use in-app Back buttons to stay inside JEE Formula Sprint</span>
+          <button id="shareScoreBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white shadow-xs transition-colors">
+            📤 Share Score
+          </button>
         </div>
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-5 border-b border-slate-100">
           <div>
@@ -2650,6 +2664,24 @@
       document.getElementById('openAdminBtn')?.addEventListener('click', openAdminModal);
       document.getElementById('closeAdminModalBtn')?.addEventListener('click', () => adminModal?.classList.add('hidden'));
       document.getElementById('refreshAdminModalBtn')?.addEventListener('click', openAdminModal);
+      document.getElementById('shareScoreBtn')?.addEventListener('click', async () => {
+        const title = document.getElementById('resultQuizTitle')?.textContent?.trim() || 'JEE Formula Sprint';
+        const score = document.getElementById('resultScoreBig')?.textContent?.trim() || '';
+        const acc = document.getElementById('resultAccuracyBig')?.textContent?.trim() || '';
+        const jee = document.getElementById('resultJeeScoreBig')?.textContent?.trim() || '';
+        const msg = `⚡ I scored ${score} (${acc}, JEE ${jee}) on "${title}" in JEE Formula Sprint!\nTry this free 4,525-Q offline JEE formula & NCERT trap app:\nhttps://jee-formulas.pages.dev`;
+        const btn = document.getElementById('shareScoreBtn');
+        try {
+          if (navigator.share) {
+            await navigator.share({ title: 'JEE Formula Sprint Score', text: msg, url: 'https://jee-formulas.pages.dev' });
+          } else if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(msg);
+            if (btn) { const orig = btn.textContent; btn.textContent = '✓ Copied!'; setTimeout(() => { btn.textContent = orig; }, 1800); }
+          } else {
+            window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+          }
+        } catch (e) {}
+      });
       document.getElementById('authUpgradeFromAccBtn')?.addEventListener('click', () => { authModal?.classList.add('hidden'); openProModal(); });
       document.getElementById('proGoLoginBtn')?.addEventListener('click', () => { proModal?.classList.add('hidden'); authModal?.classList.remove('hidden'); });
       document.getElementById('authSyncNowBtn')?.addEventListener('click', async () => { await syncCloudSave(); await syncCloudLoad(); });
