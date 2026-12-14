@@ -995,9 +995,12 @@
         <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
           <div>
             <span class="text-[11px] font-bold uppercase tracking-wider text-rose-600">Owner Panel</span>
-            <h3 class="text-lg font-bold text-slate-900">🛡️ Pending UPI Approvals</h3>
+            <h3 class="text-lg font-bold text-slate-900">🛡️ Owner Stats &amp; Approvals</h3>
           </div>
-          <button id="closeAdminModalBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">✕ Close</button>
+          <div class="flex items-center gap-2">
+            <button id="refreshAdminModalBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-xs font-bold text-indigo-700">↻ Refresh</button>
+            <button id="closeAdminModalBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">✕ Close</button>
+          </div>
         </div>
         <div id="adminModalBody" class="p-5 overflow-y-auto space-y-3 text-sm"></div>
       </div>
@@ -2463,34 +2466,117 @@
       modal.classList.remove('hidden');
     }
 
+    let adminActiveTab = 'pending';
+
     async function openAdminModal() {
       const modal = document.getElementById('adminModal');
       const body = document.getElementById('adminModalBody');
       if (!modal || !body || !sbClient) return;
-      body.innerHTML = '<div class="text-xs text-slate-500">Loading pending requests...</div>';
+      body.innerHTML = '<div class="text-xs text-slate-500 py-4 text-center">Loading owner stats &amp; requests...</div>';
       modal.classList.remove('hidden');
-      const { data, error } = await sbClient
-        .from('payment_requests')
-        .select('*')
-        .order('created_at', { ascending: false })
-        .limit(50);
-      if (error || !data || !data.length) {
-        body.innerHTML = '<div class="text-xs text-slate-500">No payment requests yet.</div>';
+
+      const [reqRes, profRes] = await Promise.all([
+        sbClient.from('payment_requests').select('*').order('created_at', { ascending: false }).limit(200),
+        sbClient.from('user_profiles').select('id, email, is_pro, pro_activated_at, updated_at').order('updated_at', { ascending: false }).limit(500)
+      ]);
+
+      if (reqRes.error && profRes.error) {
+        body.innerHTML = `<div class="text-xs text-rose-600 font-semibold">Failed to load admin data: ${reqRes.error.message || profRes.error.message}</div>`;
         return;
       }
-      body.innerHTML = data.map(r => `
+
+      const requests = reqRes.data || [];
+      const profiles = profRes.data || [];
+      const approvedReqs = requests.filter(r => r.status === 'approved');
+      const pendingReqs = requests.filter(r => r.status === 'pending');
+      const totalEarnings = approvedReqs.reduce((s, r) => s + (Number(r.amount_inr) || 0), 0);
+      const pendingAmount = pendingReqs.reduce((s, r) => s + (Number(r.amount_inr) || 0), 0);
+      const totalUsers = profiles.length;
+      const proUsers = profiles.filter(p => p.is_pro).length;
+      const freeUsers = Math.max(0, totalUsers - proUsers);
+      const convRate = totalUsers ? ((proUsers / totalUsers) * 100).toFixed(1) : '0.0';
+
+      const fmtDate = (iso) => {
+        if (!iso) return '—';
+        try { return new Date(iso).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); }
+        catch { return iso; }
+      };
+
+      const renderReqCard = (r) => `
         <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <div class="font-bold text-xs text-slate-900 truncate">${r.email}</div>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.status === 'approved' ? 'bg-emerald-100 text-emerald-700' : (r.status === 'rejected' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800')}">${r.status}</span>
+            <div class="font-bold text-xs text-slate-900 truncate">${r.email || 'Unknown'}</div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${r.status === 'approved' ? 'bg-emerald-100 text-emerald-700' : (r.status === 'rejected' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800')}">${r.status}</span>
           </div>
-          <div class="text-xs text-slate-600">UTR: <b class="select-all text-slate-900">${r.utr}</b> · ₹${r.amount_inr}</div>
+          <div class="flex items-center justify-between text-xs text-slate-600">
+            <span>UTR: <b class="select-all text-slate-900">${r.utr}</b> · <b>₹${r.amount_inr}</b></span>
+            <span class="text-[10px] text-slate-400">${fmtDate(r.created_at)}</span>
+          </div>
           ${r.status === 'pending' ? `
           <div class="flex gap-2">
             <button type="button" data-adm-act="approve" data-req-id="${r.id}" data-uid="${r.user_id}" class="flex-1 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700">✓ Approve Pro</button>
             <button type="button" data-adm-act="reject" data-req-id="${r.id}" data-uid="${r.user_id}" class="py-1.5 px-3 rounded-lg text-xs font-bold bg-rose-100 text-rose-700 hover:bg-rose-200">✕ Reject</button>
           </div>` : ''}
-        </div>`).join('');
+        </div>`;
+
+      const renderUserRow = (p) => `
+        <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-bold text-xs text-slate-900 truncate">${p.email || p.id}</div>
+            <div class="text-[10px] text-slate-500">Active: ${fmtDate(p.updated_at)}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${p.is_pro ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">${p.is_pro ? 'PRO' : 'FREE'}</span>
+            <button type="button" data-adm-user-toggle="${p.id}" data-next-pro="${p.is_pro ? 'false' : 'true'}" class="px-2 py-1 rounded-lg text-[10px] font-bold ${p.is_pro ? 'bg-rose-100 text-rose-700 hover:bg-rose-200' : 'bg-indigo-600 text-white hover:bg-indigo-700'}">${p.is_pro ? 'Revoke' : 'Grant Pro'}</button>
+          </div>
+        </div>`;
+
+      const listHtml = adminActiveTab === 'pending'
+        ? (pendingReqs.length ? pendingReqs.map(renderReqCard).join('') : '<div class="text-xs text-slate-500 py-3 text-center">No pending UTR requests right now.</div>')
+        : adminActiveTab === 'all_payments'
+          ? (requests.length ? requests.map(renderReqCard).join('') : '<div class="text-xs text-slate-500 py-3 text-center">No payment requests yet.</div>')
+          : (profiles.length ? profiles.map(renderUserRow).join('') : '<div class="text-xs text-slate-500 py-3 text-center">No registered user profiles yet.</div>');
+
+      body.innerHTML = `
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Total Earnings</div>
+            <div class="text-xl font-extrabold text-emerald-900 mt-0.5">₹${totalEarnings.toLocaleString('en-IN')}</div>
+            <div class="text-[11px] text-emerald-700">${approvedReqs.length} approved order${approvedReqs.length === 1 ? '' : 's'}</div>
+          </div>
+          <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-indigo-700">Total Users</div>
+            <div class="text-xl font-extrabold text-indigo-900 mt-0.5">${totalUsers}</div>
+            <div class="text-[11px] text-indigo-700">${proUsers} Pro · ${freeUsers} Free</div>
+          </div>
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-amber-700">Pending UTRs</div>
+            <div class="text-xl font-extrabold text-amber-900 mt-0.5">${pendingReqs.length}</div>
+            <div class="text-[11px] text-amber-700">₹${pendingAmount.toLocaleString('en-IN')} awaiting</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-100 border border-slate-200">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-600">Conversion</div>
+            <div class="text-xl font-extrabold text-slate-900 mt-0.5">${convRate}%</div>
+            <div class="text-[11px] text-slate-600">${proUsers} of ${totalUsers} upgraded</div>
+          </div>
+        </div>
+
+        <div class="flex gap-1.5 pt-1">
+          <button type="button" data-adm-tab="pending" class="flex-1 py-1.5 rounded-lg text-xs font-bold ${adminActiveTab === 'pending' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">Pending (${pendingReqs.length})</button>
+          <button type="button" data-adm-tab="all_payments" class="flex-1 py-1.5 rounded-lg text-xs font-bold ${adminActiveTab === 'all_payments' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">Payments (${requests.length})</button>
+          <button type="button" data-adm-tab="users" class="flex-1 py-1.5 rounded-lg text-xs font-bold ${adminActiveTab === 'users' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">Users (${totalUsers})</button>
+        </div>
+
+        <div class="space-y-2">${listHtml}</div>
+      `;
+
+      body.querySelectorAll('[data-adm-tab]').forEach(tabBtn => {
+        tabBtn.addEventListener('click', () => {
+          adminActiveTab = tabBtn.dataset.admTab;
+          openAdminModal();
+        });
+      });
+
       body.querySelectorAll('[data-adm-act]').forEach(btn => {
         btn.addEventListener('click', async () => {
           const act = btn.dataset.admAct;
@@ -2503,6 +2589,19 @@
           } else {
             await sbClient.from('payment_requests').update({ status: 'rejected', reviewed_at: new Date().toISOString() }).eq('id', reqId);
           }
+          openAdminModal();
+        });
+      });
+
+      body.querySelectorAll('[data-adm-user-toggle]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const uid = btn.dataset.admUserToggle;
+          const nextPro = btn.dataset.nextPro === 'true';
+          btn.disabled = true;
+          await sbClient.from('user_profiles').update({
+            is_pro: nextPro,
+            pro_activated_at: nextPro ? new Date().toISOString() : null
+          }).eq('id', uid);
           openAdminModal();
         });
       });
@@ -2550,6 +2649,7 @@
       document.getElementById('closeProModalBtn')?.addEventListener('click', () => proModal?.classList.add('hidden'));
       document.getElementById('openAdminBtn')?.addEventListener('click', openAdminModal);
       document.getElementById('closeAdminModalBtn')?.addEventListener('click', () => adminModal?.classList.add('hidden'));
+      document.getElementById('refreshAdminModalBtn')?.addEventListener('click', openAdminModal);
       document.getElementById('authUpgradeFromAccBtn')?.addEventListener('click', () => { authModal?.classList.add('hidden'); openProModal(); });
       document.getElementById('proGoLoginBtn')?.addEventListener('click', () => { proModal?.classList.add('hidden'); authModal?.classList.remove('hidden'); });
       document.getElementById('authSyncNowBtn')?.addEventListener('click', async () => { await syncCloudSave(); await syncCloudLoad(); });
