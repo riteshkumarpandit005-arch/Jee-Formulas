@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jee-formula-sprint-v10';
+const CACHE_NAME = 'jee-formula-sprint-v14';
 const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -13,6 +13,14 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
+  const url = new URL(e.request.url);
+  if (
+    url.hostname.includes('supabase.co') ||
+    url.hostname.includes('google-analytics.com') ||
+    url.hostname.includes('googletagmanager.com')
+  ) {
+    return;
+  }
   const isNav = e.request.mode === 'navigate' || e.request.url.endsWith('.html');
   if (isNav) {
     e.respondWith(

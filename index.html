@@ -221,6 +221,12 @@
       #optionsContainer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
       #adminModal > div, #analyticsModal > div, #proModal > div, #authModal > div { max-height: 92vh !important; }
     }
+    html.dark-mode #trialStatusBanner {
+      background: linear-gradient(90deg, rgba(49, 46, 129, 0.55), rgba(76, 29, 149, 0.45), rgba(120, 53, 15, 0.35)) !important;
+      border-color: #4338ca !important;
+      color: #e2e8f0 !important;
+    }
+    html.dark-mode #authTrialNote { color: #a5b4fc !important; }
   </style>
   <!-- Commercial Config (Edit these 6 values before uploading!) -->
   <script>
@@ -272,7 +278,7 @@
                 <button id="openAdminBtn" type="button" class="hidden px-2 sm:px-2.5 py-1.5 rounded-xl text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors">
           🛡️ <span class="hidden sm:inline">Admin</span>
         </button>
-        <button id="openProBtn" type="button" class="hidden px-2 sm:px-2.5 py-1.5 rounded-xl text-xs font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition-colors">
+        <button id="openProBtn" type="button" class="hidden px-2 sm:px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-colors">
           💎 <span class="hidden sm:inline">Pro</span>
         </button>
         <button id="openAuthBtn" type="button" class="px-2 sm:px-2.5 py-1.5 rounded-xl text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition-colors">
@@ -568,7 +574,7 @@
             <b>Section B (Complete JEE Physics):</b> 28 segregated chapters. Each chapter is split into <b>5 mini-sets of 10 Qs</b> plus a <b>Set 6 Full Chapter Test (all 50 Qs)</b>.
           </div>
           <div class="flex items-center gap-2 flex-wrap shrink-0">
-            <button id="practicePyqOnlyBtn" type="button" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-xs transition-colors">
+            <button id="practicePyqOnlyBtn" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition-colors">
               🎯 PYQ-Only Sprint (25 Qs)
             </button>
             <button id="backToSecABtn" type="button" class="px-3 py-1.5 rounded-lg bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold transition-colors">
@@ -1005,7 +1011,7 @@
           <div id="proPayBox" class="space-y-3">
             <div class="text-center p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
               <div class="text-xs font-bold text-slate-700">Step 1: Scan &amp; Pay <span id="proPayAmtLabel">₹99</span> via UPI</div>
-              <img id="proUpiQrImg" alt="UPI QR Code" class="mx-auto w-40 h-40 rounded-lg border border-slate-200 bg-white p-1" />
+              <img id="proUpiQrImg" src="data:image/png;base64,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" alt="UPI QR Code" class="mx-auto w-40 h-40 rounded-lg border border-slate-200 bg-white p-1" />
               <div class="text-[11px] text-slate-500">UPI ID: <b id="proUpiIdText" class="text-slate-800 select-all"></b></div>
               <a id="proUpiDeepLink" href="#" class="inline-block px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700">Pay via GPay / PhonePe / Paytm →</a>
             </div>
@@ -2485,6 +2491,7 @@
         authState.pendingUtr = (reqs && reqs[0] && reqs[0].status === 'pending') ? reqs[0].utr : null;
       } catch (e) {}
       updateAuthUI();
+      try { renderHome(); } catch (e) {}
     }
 
     async function syncCloudSave() {
@@ -2577,9 +2584,8 @@
       document.getElementById('proPayAmtLabel').textContent = `₹${price}`;
       document.getElementById('proUpiIdText').textContent = upiId || 'Configure UPI_ID in APP_CONFIG';
       document.getElementById('proUpiDeepLink').href = upiId ? upiUrl : '#';
-      document.getElementById('proUpiQrImg').src = upiId
-        ? `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUrl)}`
-        : '';
+      const offlineQrDataUri = "data:image/png;base64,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";
+      document.getElementById('proUpiQrImg').src = upiId ? offlineQrDataUri : '';
       const needLogin = Boolean(isCommercialActive() && !authState.user);
       document.getElementById('proNeedLoginNotice').classList.toggle('hidden', !needLogin);
       document.getElementById('proPayBox').classList.toggle('hidden', needLogin);
@@ -2886,6 +2892,8 @@
           return;
         }
         if (!sbClient || !authState.user) return;
+        const utrBtn = document.getElementById('proSubmitUtrBtn');
+        if (utrBtn) { utrBtn.disabled = true; utrBtn.textContent = 'Submitting...'; }
         const price = (window.APP_CONFIG && window.APP_CONFIG.PRO_PRICE_INR) || 99;
         const { error } = await sbClient.from('payment_requests').insert({
           user_id: authState.user.id,
@@ -2894,6 +2902,7 @@
           amount_inr: price,
           status: 'pending'
         });
+        if (utrBtn) { utrBtn.disabled = false; utrBtn.textContent = 'Submit Payment for Verification'; }
         if (error) {
           stEl.className = 'text-xs font-semibold rounded-xl p-2.5 bg-rose-50 text-rose-700 border border-rose-200';
           stEl.textContent = error.message;
@@ -3080,7 +3089,7 @@
               Start Set →
             </button>
           ` : `
-            <button data-start-quiz="${quiz.id}" type="button" class="w-full py-2.5 px-4 rounded-xl text-sm font-semibold bg-amber-500 hover:bg-amber-600 text-white transition-colors shadow-xs">
+            <button data-start-quiz="${quiz.id}" type="button" class="w-full py-2.5 px-4 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors shadow-xs">
               🔒 Unlock Pro (₹${(window.APP_CONFIG && window.APP_CONFIG.PRO_PRICE_INR) || 99})
             </button>
           `;
