@@ -219,14 +219,15 @@
       header.glass-hdr > div { padding-top: 0.4rem !important; padding-bottom: 0.4rem !important; }
       main { padding-top: 0.75rem !important; padding-bottom: 1.5rem !important; }
       #optionsContainer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
-      #adminModal > div, #analyticsModal > div, #proModal > div, #authModal > div { max-height: 92vh !important; }
+      #adminModal > div, #leaderboardModal > div, #analyticsModal > div, #installAppPopup > div, #authModal > div { max-height: 92vh !important; }
     }
-    html.dark-mode #trialStatusBanner {
-      background: linear-gradient(90deg, rgba(49, 46, 129, 0.55), rgba(76, 29, 149, 0.45), rgba(120, 53, 15, 0.35)) !important;
-      border-color: #4338ca !important;
-      color: #e2e8f0 !important;
+
+    @media print {
+      header, #homeView, #quizView, #resultsView, #installAppPopup, #authModal, #adminModal, #analyticsModal, #customTestModal, #addCardModal,
+      #idleCheatView button, #idleCheatView select { display: none !important; }
+      #idleCheatView { display: block !important; max-width: 100% !important; }
+      body { background: #ffffff !important; color: #0f172a !important; }
     }
-    html.dark-mode #authTrialNote { color: #a5b4fc !important; }
   </style>
   <!-- Commercial Config (Edit these 6 values before uploading!) -->
   <script>
@@ -278,11 +279,14 @@
                 <button id="openAdminBtn" type="button" class="hidden px-2 sm:px-2.5 py-1.5 rounded-xl text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors">
           🛡️ <span class="hidden sm:inline">Admin</span>
         </button>
-        <button id="openProBtn" type="button" class="hidden px-2 sm:px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-colors">
-          💎 <span class="hidden sm:inline">Pro</span>
+        <button id="openInstallBtn" type="button" title="Install App on Home Screen" class="hidden px-2 sm:px-2.5 py-1.5 rounded-xl text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition-colors">
+          📲 <span class="hidden sm:inline">Install</span>
         </button>
         <button id="openAuthBtn" type="button" class="px-2 sm:px-2.5 py-1.5 rounded-xl text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition-colors">
           👤 <span id="authBtnLabel" class="hidden sm:inline">Login</span>
+        </button>
+        <button id="openLeaderboardBtn" type="button" title="Live JEE Leaderboard" class="px-2 sm:px-2.5 py-1.5 rounded-xl text-xs font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition-colors inline-flex items-center gap-1">
+          🏆 <span class="hidden sm:inline">Ranks</span>
         </button>
         <button id="openAnalyticsBtn" type="button" title="My Personal Analytics & Weak Chapters" class="px-2 sm:px-2.5 py-1.5 rounded-xl text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-colors inline-flex items-center gap-1">
           📊 <span class="hidden sm:inline">Stats</span>
@@ -334,6 +338,10 @@
             </div>
           </div>
           <div class="pt-3 border-t border-slate-100">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Target JEE Exam Date</div>
+            <input id="examDateInput" type="date" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700" />
+          </div>
+          <div class="pt-3 border-t border-slate-100">
             <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Idle Revision Speed</div>
             <div class="grid grid-cols-2 gap-1.5 text-xs font-semibold">
               <button id="oneTapModeBtn" type="button" class="px-2 py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100">⚡ 1-Tap Check: Off</button>
@@ -373,16 +381,19 @@
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5">
     <!-- Home View -->
     <section id="homeView" class="space-y-6 fade-in">
-      <div id="trialStatusBanner" class="hidden rounded-2xl border border-indigo-200 bg-gradient-to-r from-indigo-50 via-violet-50 to-amber-50 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 shadow-xs">
-        <div class="text-xs sm:text-sm text-slate-800 leading-snug" id="trialStatusBannerText"></div>
-        <button id="trialBannerUpgradeBtn" type="button" class="shrink-0 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs">💎 Unlock Forever (₹99)</button>
+      <div id="incomingChallengeBanner" class="hidden rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 shadow-xs">
+        <div id="incomingChallengeText" class="text-xs sm:text-sm font-semibold text-amber-950"></div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="startChallengeBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">⚔️ Start Challenge →</button>
+          <button id="dismissChallengeBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-white border border-amber-200 text-xs font-bold text-slate-600">✕</button>
+        </div>
       </div>
       <div id="heroBanner" class="bg-gradient-to-br from-indigo-600 via-indigo-700 to-violet-700 rounded-2xl p-5 sm:p-6 text-white shadow-md transition-all">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <span id="heroBadge" class="inline-block px-2.5 py-0.5 rounded-full bg-white/15 text-xs font-semibold tracking-wide uppercase mb-2">
+            <div class="flex items-center gap-2 flex-wrap mb-2"><span id="heroBadge" class="inline-block px-2.5 py-0.5 rounded-full bg-white/15 text-xs font-semibold tracking-wide uppercase">
               Section A · Pen-Free Mixed Mode
-            </span>
+            </span><span id="jeeCountdownBadge" class="hidden inline-block px-2.5 py-0.5 rounded-full bg-amber-400/25 border border-amber-200/30 text-xs font-bold text-white"></span></div>
             <h2 id="heroTitle" class="text-xl sm:text-2xl font-bold">Complete Syllabus Theory · 25 × 25 Qs</h2>
             <p id="heroSubtitle" class="text-white/85 text-sm mt-1">
               625-question Full-Syllabus Formula, Theory &amp; NCERT Trap bank across all 78 PCM chapters · Every theoretical bit covered.
@@ -796,9 +807,14 @@
           <button id="resultTopBackBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-100 text-xs font-bold text-slate-700 hover:text-indigo-700 border border-slate-200 transition-colors">
             ← Back to Sets
           </button>
-          <button id="shareScoreBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white shadow-xs transition-colors">
-            📤 Share Score
-          </button>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button id="shareScoreBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white shadow-xs transition-colors">
+              📤 Share Score
+            </button>
+            <button id="challengeFriendBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-xs font-bold text-white shadow-xs transition-colors">
+              ⚔️ Challenge Friend
+            </button>
+          </div>
         </div>
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-5 border-b border-slate-100">
           <div>
@@ -942,98 +958,120 @@
     <!-- Personal Analytics & Weak-Chapter Dashboard Modal -->
     
     <!-- Auth / Login Modal -->
+    <!-- Auth (Multi-Option OTP Login & Student Profile) Modal -->
     <div id="authModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full shadow-2xl overflow-hidden">
-        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+      <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
           <div>
-            <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Cloud Sync &amp; Pro Access</span>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Cloud Sync &amp; Leaderboard</span>
             <h3 class="text-lg font-bold text-slate-900">👤 Student Account</h3>
           </div>
           <button id="closeAuthModalBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">✕ Close</button>
         </div>
-        <div class="p-5 space-y-4 text-sm">
+        <div class="p-5 overflow-y-auto space-y-4 text-sm">
           <div id="authLoggedOutBox" class="space-y-3">
-            <p class="text-xs text-slate-600">Sign in so your quiz progress, mistakes, and Pro unlock stay saved across phones.</p>
-            <div class="space-y-2">
+            <p class="text-xs text-slate-600">Sign in via Email OTP, Phone OTP, or Google to save progress &amp; join the Leaderboard.</p>
+            <div class="grid grid-cols-3 gap-1.5 text-xs font-bold">
+              <button type="button" data-auth-tab="email" class="auth-tab-btn py-2 rounded-xl bg-indigo-600 text-white">📧 Email OTP</button>
+              <button type="button" data-auth-tab="phone" class="auth-tab-btn py-2 rounded-xl bg-slate-100 text-slate-700">📱 Phone OTP</button>
+              <button type="button" data-auth-tab="pass" class="auth-tab-btn py-2 rounded-xl bg-slate-100 text-slate-700">🔑 Password</button>
+            </div>
+
+            <!-- Tab 1: Email OTP -->
+            <div id="authTabEmail" class="space-y-2">
+              <input id="authOtpEmailInput" type="email" placeholder="Enter your Gmail / Email" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <div id="authEmailOtpBox" class="hidden space-y-2">
+                <input id="authEmailOtpCode" type="text" inputmode="numeric" maxlength="8" placeholder="Enter 6-digit OTP from email" class="w-full px-3.5 py-2.5 rounded-xl border border-indigo-300 text-sm font-mono tracking-widest focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <button id="authVerifyEmailOtpBtn" type="button" class="w-full py-2.5 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700">✓ Verify Email OTP &amp; Log In</button>
+              </div>
+              <button id="authSendEmailOtpBtn" type="button" class="w-full py-2.5 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700">Send Email OTP</button>
+            </div>
+
+            <!-- Tab 2: Phone OTP -->
+            <div id="authTabPhone" class="hidden space-y-2">
+              <input id="authPhoneInput" type="tel" placeholder="10-digit mobile (e.g. 9876543210 or +91...)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <div id="authPhoneOtpBox" class="hidden space-y-2">
+                <input id="authPhoneOtpCode" type="text" inputmode="numeric" maxlength="8" placeholder="Enter 6-digit SMS OTP" class="w-full px-3.5 py-2.5 rounded-xl border border-indigo-300 text-sm font-mono tracking-widest focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <button id="authVerifyPhoneOtpBtn" type="button" class="w-full py-2.5 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700">✓ Verify Phone OTP &amp; Log In</button>
+              </div>
+              <button id="authSendPhoneOtpBtn" type="button" class="w-full py-2.5 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700">Send SMS OTP</button>
+            </div>
+
+            <!-- Tab 3: Email + Password -->
+            <div id="authTabPass" class="hidden space-y-2">
               <input id="authEmailInput" type="email" placeholder="Enter your email address" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               <input id="authPasswordInput" type="password" placeholder="Password (min 6 chars)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <div class="grid grid-cols-2 gap-2">
+                <button id="authSignInBtn" type="button" class="py-2.5 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700">Log In</button>
+                <button id="authSignUpBtn" type="button" class="py-2.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-800 hover:bg-slate-200 border border-slate-200">Create Account</button>
+              </div>
             </div>
+
             <div id="authMsgBox" class="hidden text-xs font-semibold rounded-xl p-2.5"></div>
-            <div class="grid grid-cols-2 gap-2">
-              <button id="authSignInBtn" type="button" class="py-2.5 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700">Log In</button>
-              <button id="authSignUpBtn" type="button" class="py-2.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-800 hover:bg-slate-200 border border-slate-200">Create Account</button>
-            </div>
             <div class="relative py-1 text-center text-[11px] text-slate-400"><span>or</span></div>
             <button id="authGoogleBtn" type="button" class="w-full py-2.5 rounded-xl text-xs font-bold bg-white border border-slate-300 text-slate-800 hover:bg-slate-50 flex items-center justify-center gap-2">
               <span>Continue with Google</span>
             </button>
           </div>
+
           <div id="authLoggedInBox" class="hidden space-y-3">
-            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-              <div class="text-xs text-slate-500">Signed in as</div>
-              <div id="authUserEmailText" class="font-bold text-slate-900 truncate"></div>
-              <div id="authPlanBadge" class="inline-block mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700">Free Plan</div>
-              <div id="authTrialNote" class="hidden text-xs text-indigo-700 font-medium mt-2"></div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-[11px] text-slate-500">Signed in as</div>
+              <div id="authUserEmailText" class="font-bold text-slate-900 truncate text-xs sm:text-sm"></div>
             </div>
-            <div class="flex gap-2">
-              <button id="authSyncNowBtn" type="button" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100">☁️ Sync Now</button>
-              <button id="authUpgradeFromAccBtn" type="button" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-amber-500 text-white hover:bg-amber-600">💎 Unlock Pro</button>
+
+            <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-2.5">
+              <div class="text-xs font-bold text-indigo-900">Your Student Profile (shown on Leaderboard)</div>
+              <input id="profileNameInput" type="text" maxlength="40" placeholder="Your Name / Nickname (e.g. Ritesh)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold" />
+              <div class="grid grid-cols-2 gap-2">
+                <select id="profileExamSelect" class="px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold">
+                  <option value="JEE Main">JEE Main</option>
+                  <option value="JEE Advanced">JEE Advanced</option>
+                  <option value="JEE Main + Adv">JEE Main + Adv</option>
+                  <option value="Dropper Batch">Dropper Batch</option>
+                </select>
+                <select id="profileYearSelect" class="px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold">
+                  <option value="2027">Target 2027</option>
+                  <option value="2028">Target 2028</option>
+                  <option value="2026">Target 2026</option>
+                </select>
+              </div>
+              <input id="profileCityInput" type="text" maxlength="40" placeholder="City / Coaching (Optional)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+              <button id="saveProfileBtn" type="button" class="w-full py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700">💾 Save Profile &amp; Sync</button>
+              <div id="profileSaveMsg" class="hidden text-[11px] font-semibold text-emerald-700"></div>
             </div>
+
+            <button id="authSyncNowBtn" type="button" class="w-full py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200">☁️ Sync Progress Now</button>
             <button id="authLogoutBtn" type="button" class="w-full py-2 rounded-xl text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200">Sign Out</button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Pro Unlock (UPI QR + UTR) Modal -->
-    <div id="proModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+    <!-- Live Leaderboard Modal -->
+    <div id="leaderboardModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl border border-slate-200 max-w-lg w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
         <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
           <div>
-            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-600">Full JEE Formula &amp; Theory Pass</span>
-            <h3 class="text-lg font-bold text-slate-900">💎 Unlock All 4,525 Qs</h3>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-600">All-India Sprinters</span>
+            <h3 class="text-lg font-bold text-slate-900">🏆 Live Leaderboard</h3>
           </div>
-          <button id="closeProModalBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">✕ Close</button>
-        </div>
-        <div class="p-5 overflow-y-auto space-y-4 text-sm">
-          <div class="p-3 rounded-xl bg-gradient-to-br from-indigo-50 to-amber-50 border border-indigo-100 space-y-1.5 text-xs text-slate-700">
-            <div class="font-bold text-slate-900">What you unlock with Pro (<span id="proPriceText">₹99</span> one-time):</div>
-            <div>✓ All <b>25 Full-Syllabus Sets</b> (625 PCM Qs) in Section A</div>
-            <div>✓ All <b>78 Chapters × 6 Sets</b> (3,900 Qs) in Physics, Chem &amp; Maths</div>
-            <div>✓ All <b>12 Idle Revision Modes</b> (Audio, Heatmap, 60s Blitz, Fill Blanks...)</div>
-          </div>
-
-          <div id="proNeedLoginNotice" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-2">
-            <div>Please log in first so we know which account to unlock.</div>
-            <button id="proGoLoginBtn" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-bold">Log In / Create Account →</button>
-          </div>
-
-          <div id="proPayBox" class="space-y-3">
-            <div class="text-center p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-              <div class="text-xs font-bold text-slate-700">Step 1: Scan &amp; Pay <span id="proPayAmtLabel">₹99</span> via UPI</div>
-              <img id="proUpiQrImg" src="data:image/png;base64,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" alt="UPI QR Code" class="mx-auto w-40 h-40 rounded-lg border border-slate-200 bg-white p-1" />
-              <div class="text-[11px] text-slate-500">UPI ID: <b id="proUpiIdText" class="text-slate-800 select-all"></b></div>
-              <a id="proUpiDeepLink" href="#" class="inline-block px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700">Pay via GPay / PhonePe / Paytm →</a>
-            </div>
-
-            <div class="space-y-2">
-              <div class="text-xs font-bold text-slate-700">Step 2: Enter 12-Digit UPI Transaction / UTR ID</div>
-              <input id="proUtrInput" type="text" maxlength="22" placeholder="e.g. 434912345678" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-              <button id="proSubmitUtrBtn" type="button" class="w-full py-2.5 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700">Submit Payment for Verification</button>
-              <div id="proStatusMsg" class="hidden text-xs font-semibold rounded-xl p-2.5"></div>
-            </div>
+          <div class="flex items-center gap-2">
+            <button id="refreshLeaderboardBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-xs font-bold text-indigo-700">↻ Refresh</button>
+            <button id="closeLeaderboardBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">✕ Close</button>
           </div>
         </div>
+        <div id="leaderboardBody" class="p-5 overflow-y-auto space-y-2.5 text-sm"></div>
       </div>
     </div>
 
-    <!-- Admin UTR Approval Modal (Visible ONLY to ADMIN_EMAIL) -->
+    <!-- Owner Stats Modal (Visible ONLY to ADMIN_EMAIL) -->
     <div id="adminModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
       <div class="bg-white rounded-2xl border border-slate-200 max-w-lg w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
         <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
           <div>
             <span class="text-[11px] font-bold uppercase tracking-wider text-rose-600">Owner Panel</span>
-            <h3 class="text-lg font-bold text-slate-900">🛡️ Owner Stats &amp; Approvals</h3>
+            <h3 class="text-lg font-bold text-slate-900">🛡️ Owner Stats &amp; Users</h3>
           </div>
           <div class="flex items-center gap-2">
             <button id="refreshAdminModalBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-xs font-bold text-indigo-700">↻ Refresh</button>
@@ -1304,7 +1342,10 @@
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <button type="button" data-idle-back="1" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">← Back</button>
           <div class="text-xs font-bold text-slate-700">📄 Tap-to-Peek Cheat Sheet</div>
-          <button id="toggleCheatBlurBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-teal-600 text-white hover:bg-teal-700">🙈 Blur Answers: ON</button>
+          <div class="flex items-center gap-1.5">
+            <button id="printCheatSheetBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200">🖨️ Save PDF</button>
+            <button id="toggleCheatBlurBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-teal-600 text-white hover:bg-teal-700">🙈 Blur Answers: ON</button>
+          </div>
         </div>
         <div class="grid grid-cols-2 gap-1.5">
           <select id="cheatSectionSel" class="w-full text-xs font-semibold bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-slate-700">
@@ -1615,6 +1656,7 @@
       timerMode: 'normal',
       darkMode: false,
       theme: 'auto',
+      examDate: '2027-01-22',
       fontSize: 'md',
       soundEnabled: true,
       notes: {},
@@ -2290,6 +2332,19 @@
         amoled: '🖤 <span class="hidden md:inline">AMOLED</span>'
       };
       if (dmBtn) dmBtn.innerHTML = labels[pref] || labels.auto;
+      const cdBadge = document.getElementById('jeeCountdownBadge');
+      const examInput = document.getElementById('examDateInput');
+      const targetStr = state.examDate || '2027-01-22';
+      if (examInput && examInput.value !== targetStr) examInput.value = targetStr;
+      if (cdBadge && targetStr) {
+        const diffDays = Math.ceil((Date.parse(targetStr + 'T09:00:00+05:30') - Date.now()) / (24 * 60 * 60 * 1000));
+        if (Number.isFinite(diffDays) && diffDays > 0) {
+          cdBadge.textContent = `📅 ${diffDays}d to JEE`;
+          cdBadge.classList.remove('hidden');
+        } else {
+          cdBadge.classList.add('hidden');
+        }
+      }
       root.classList.remove('font-sm', 'font-md', 'font-lg');
       root.classList.add('font-' + (state.fontSize || 'md'));
       document.querySelectorAll('.font-opt-btn').forEach(btn => {
@@ -2378,8 +2433,7 @@
     const authState = {
       enabled: false,
       user: null,
-      isPro: false,
-      pendingUtr: null
+      profile: { display_name: '', target_exam: 'JEE Main', target_year: '2027', city: '' }
     };
 
     function initGa4() {
@@ -2403,58 +2457,42 @@
       return Boolean(authState.enabled && sbClient);
     }
 
-    function getTrialInfo() {
-      const u = authState.user;
-      if (!u || !u.created_at) return { active: false, expired: false, daysLeft: 0, hoursLeft: 0, label: '' };
-      const createdMs = Date.parse(u.created_at);
-      if (!Number.isFinite(createdMs)) return { active: false, expired: false, daysLeft: 0, hoursLeft: 0, label: '' };
-      const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
-      const remMs = (createdMs + sevenDaysMs) - Date.now();
-      if (remMs > 0) {
-        const daysLeft = Math.ceil(remMs / (24 * 60 * 60 * 1000));
-        const hoursLeft = Math.ceil(remMs / (60 * 60 * 1000));
-        const label = hoursLeft <= 24
-          ? `${hoursLeft} hour${hoursLeft === 1 ? '' : 's'}`
-          : `${daysLeft} day${daysLeft === 1 ? '' : 's'}`;
-        return { active: true, expired: false, daysLeft, hoursLeft, label };
+    // Free open-testing mode: all sets and revision modes unlocked
+    function isQuizUnlocked() { return true; }
+    function isIdleModeUnlocked() { return true; }
+
+    function computeUserSummaryStats() {
+      try {
+        const hist = state.chapterHistory || {};
+        let solved = 0, correct = 0;
+        Object.values(hist).forEach(h => {
+          solved += Number(h.attempted || 0);
+          correct += Number(h.correct || 0);
+        });
+        if (solved === 0 && state.progress) {
+          Object.values(state.progress).forEach(p => {
+            solved += Number(p.total || 0);
+            correct += Number(p.bestScore ?? p.lastScore ?? 0);
+          });
+        }
+        const acc = solved > 0 ? Math.round((correct / solved) * 100) : 0;
+        const streak = Number((state.dailyStats && state.dailyStats.streak) || 0);
+        return { questions_solved: solved, accuracy_pct: acc, streak_days: streak };
+      } catch (e) {
+        return { questions_solved: 0, accuracy_pct: 0, streak_days: 0 };
       }
-      return { active: false, expired: true, daysLeft: 0, hoursLeft: 0, label: '' };
     }
 
-    function hasProAccess() {
-      return Boolean(authState.isPro || getTrialInfo().active);
-    }
-
-    let lastTrialToastUid = null;
-    function showTrialWelcomeToast() {
-      if (!authState.user || authState.isPro) return;
-      if (lastTrialToastUid === authState.user.id) return;
-      const t = getTrialInfo();
-      const toast = document.getElementById('trialWelcomeToast');
-      const txt = document.getElementById('trialWelcomeToastText');
-      if (!toast || !txt) return;
-      lastTrialToastUid = authState.user.id;
-      if (t.active) {
-        txt.innerHTML = `🎁 <b>Welcome! Full Pro Preview Unlocked</b> — You have <b>${t.label}</b> left in your 7-day free trial to explore all 4,525+ Qs &amp; modes. After 7 days, standard free limits apply unless you upgrade.`;
-      } else {
-        txt.innerHTML = `⏳ <b>7-Day Pro Trial Ended</b> — Your account is now on the Free Plan (Set 1 &amp; 2-Min Sprint). Unlock Pro forever anytime for ₹99.`;
-      }
-      toast.classList.remove('hidden');
-      setTimeout(() => { toast.classList.add('hidden'); }, 7500);
-    }
-
-    function isQuizUnlocked(quiz) {
-      if (!isCommercialActive() || hasProAccess()) return true;
-      if (!quiz) return true;
-      if (!quiz.parentChapterId) {
-        return Number(quiz.number) <= 3; // Section A: Sets 1-3 free
-      }
-      return Number(quiz.partNumber) === 1; // Sections B/C/D: Set 1 of every chapter free
-    }
-
-    function isIdleModeUnlocked(mode) {
-      if (!isCommercialActive() || hasProAccess()) return true;
-      return mode === 'sprint' || mode === 'daily15';
+    function populateProfileForm() {
+      const p = authState.profile || {};
+      const nEl = document.getElementById('profileNameInput');
+      const eEl = document.getElementById('profileExamSelect');
+      const yEl = document.getElementById('profileYearSelect');
+      const cEl = document.getElementById('profileCityInput');
+      if (nEl) nEl.value = p.display_name || '';
+      if (eEl && p.target_exam) eEl.value = p.target_exam;
+      if (yEl && p.target_year) yEl.value = p.target_year;
+      if (cEl) cEl.value = p.city || '';
     }
 
     async function syncCloudLoad() {
@@ -2466,29 +2504,40 @@
           .eq('id', authState.user.id)
           .maybeSingle();
 
+        const stats = computeUserSummaryStats();
         if (!prof) {
           await sbClient.from('user_profiles').insert({
             id: authState.user.id,
-            email: authState.user.email,
+            email: authState.user.email || authState.user.phone || '',
             is_pro: false,
+            display_name: '',
+            target_exam: 'JEE Main',
+            target_year: '2027',
+            city: '',
+            questions_solved: stats.questions_solved,
+            accuracy_pct: stats.accuracy_pct,
+            streak_days: stats.streak_days,
             progress_json: JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}')
           });
-          authState.isPro = false;
+          authState.profile = { display_name: '', target_exam: 'JEE Main', target_year: '2027', city: '' };
+          populateProfileForm();
+          document.getElementById('authModal')?.classList.remove('hidden');
         } else {
-          authState.isPro = Boolean(prof.is_pro);
+          authState.profile = {
+            display_name: prof.display_name || '',
+            target_exam: prof.target_exam || 'JEE Main',
+            target_year: prof.target_year || '2027',
+            city: prof.city || ''
+          };
+          populateProfileForm();
           if (prof.progress_json && Object.keys(prof.progress_json).length > 0) {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(prof.progress_json));
             loadProgress();
-            renderHome();
+          }
+          if (!prof.display_name) {
+            document.getElementById('authModal')?.classList.remove('hidden');
           }
         }
-        const { data: reqs } = await sbClient
-          .from('payment_requests')
-          .select('utr, status')
-          .eq('user_id', authState.user.id)
-          .order('created_at', { ascending: false })
-          .limit(1);
-        authState.pendingUtr = (reqs && reqs[0] && reqs[0].status === 'pending') ? reqs[0].utr : null;
       } catch (e) {}
       updateAuthUI();
       try { renderHome(); } catch (e) {}
@@ -2498,8 +2547,17 @@
       if (!sbClient || !authState.user) return;
       try {
         const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        const stats = computeUserSummaryStats();
+        const p = authState.profile || {};
         await sbClient.from('user_profiles').update({
           progress_json: raw,
+          display_name: p.display_name || '',
+          target_exam: p.target_exam || 'JEE Main',
+          target_year: p.target_year || '2027',
+          city: p.city || '',
+          questions_solved: stats.questions_solved,
+          accuracy_pct: stats.accuracy_pct,
+          streak_days: stats.streak_days,
           updated_at: new Date().toISOString()
         }).eq('id', authState.user.id);
       } catch (e) {}
@@ -2507,273 +2565,207 @@
 
     function updateAuthUI() {
       const authLbl = document.getElementById('authBtnLabel');
-      const proBtn = document.getElementById('openProBtn');
       const admBtn = document.getElementById('openAdminBtn');
       const outBox = document.getElementById('authLoggedOutBox');
       const inBox = document.getElementById('authLoggedInBox');
       const emailEl = document.getElementById('authUserEmailText');
-      const badgeEl = document.getElementById('authPlanBadge');
       const cfg = window.APP_CONFIG || {};
 
-      const trial = getTrialInfo();
-      const trialBanner = document.getElementById('trialStatusBanner');
-      const trialBannerTxt = document.getElementById('trialStatusBannerText');
-      const trialNote = document.getElementById('authTrialNote');
-
-      if (proBtn) proBtn.classList.toggle('hidden', !isCommercialActive() || authState.isPro);
       const isAdmin = Boolean(authState.user && cfg.ADMIN_EMAIL && authState.user.email && authState.user.email.toLowerCase() === cfg.ADMIN_EMAIL.toLowerCase());
       if (admBtn) admBtn.classList.toggle('hidden', !isAdmin);
 
       if (authState.user) {
-        if (authLbl) authLbl.textContent = authState.isPro ? 'Pro ✓' : (trial.active ? `Trial · ${trial.daysLeft}d` : 'Account');
+        const shortName = (authState.profile && authState.profile.display_name) ? authState.profile.display_name.split(' ')[0] : 'Synced';
+        if (authLbl) authLbl.textContent = shortName;
         if (outBox) outBox.classList.add('hidden');
         if (inBox) inBox.classList.remove('hidden');
-        if (emailEl) emailEl.textContent = authState.user.email || 'Student';
-        if (badgeEl) {
-          badgeEl.textContent = authState.isPro
-            ? '💎 Pro Unlocked'
-            : (authState.pendingUtr
-              ? '⏳ Payment Pending'
-              : (trial.active ? `🎁 7-Day Pro Trial (${trial.label} left)` : 'Free Plan (Trial Ended)'));
-          badgeEl.className = authState.isPro
-            ? 'inline-block mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800'
-            : (trial.active
-              ? 'inline-block mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-800'
-              : 'inline-block mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700');
-        }
-        if (trialNote) {
-          if (!authState.isPro && trial.active) {
-            trialNote.textContent = `You have ${trial.label} remaining on your full Pro preview. After 7 days, all Pro-only sets & modes lock back to the standard Free plan.`;
-            trialNote.classList.remove('hidden');
-          } else if (!authState.isPro && trial.expired) {
-            trialNote.textContent = 'Your 7-day Pro preview has ended. Upgrade once (₹99) to unlock everything permanently.';
-            trialNote.classList.remove('hidden');
-          } else {
-            trialNote.classList.add('hidden');
-          }
-        }
-        if (trialBanner && trialBannerTxt) {
-          if (!authState.isPro && trial.active) {
-            trialBannerTxt.innerHTML = `🎁 <b>7-Day Pro Preview Active:</b> <b>${trial.label} left</b> — every chapter set &amp; revision mode is unlocked! After 7 days, it reverts to the free plan.`;
-            trialBanner.classList.remove('hidden');
-          } else if (!authState.isPro && trial.expired) {
-            trialBannerTxt.innerHTML = `⏳ <b>Your 7-day Pro preview has ended</b> — Free Plan is active. Unlock all 78 chapters &amp; 11 modes forever for ₹99.`;
-            trialBanner.classList.remove('hidden');
-          } else {
-            trialBanner.classList.add('hidden');
-          }
-        }
+        if (emailEl) emailEl.textContent = authState.user.email || authState.user.phone || 'Student';
       } else {
         if (authLbl) authLbl.textContent = 'Login';
         if (outBox) outBox.classList.remove('hidden');
         if (inBox) inBox.classList.add('hidden');
-        if (trialNote) trialNote.classList.add('hidden');
-        if (trialBanner) trialBanner.classList.add('hidden');
       }
     }
 
-    function openProModal() {
-      const modal = document.getElementById('proModal');
-      if (!modal) return;
-      const cfg = window.APP_CONFIG || {};
-      const price = cfg.PRO_PRICE_INR || 99;
-      const upiId = (cfg.UPI_ID || '').trim();
-      const upiName = encodeURIComponent(cfg.UPI_NAME || 'JEE Formula Sprint');
-      const upiUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${upiName}&am=${price}&cu=INR&tn=JEEPro`;
-      document.getElementById('proPriceText').textContent = `₹${price}`;
-      document.getElementById('proPayAmtLabel').textContent = `₹${price}`;
-      document.getElementById('proUpiIdText').textContent = upiId || 'Configure UPI_ID in APP_CONFIG';
-      document.getElementById('proUpiDeepLink').href = upiId ? upiUrl : '#';
-      const offlineQrDataUri = "data:image/png;base64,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";
-      document.getElementById('proUpiQrImg').src = upiId ? offlineQrDataUri : '';
-      const needLogin = Boolean(isCommercialActive() && !authState.user);
-      document.getElementById('proNeedLoginNotice').classList.toggle('hidden', !needLogin);
-      document.getElementById('proPayBox').classList.toggle('hidden', needLogin);
-      const stEl = document.getElementById('proStatusMsg');
-      if (authState.pendingUtr) {
-        stEl.className = 'text-xs font-semibold rounded-xl p-2.5 bg-amber-50 text-amber-800 border border-amber-200';
-        stEl.textContent = `⏳ UTR ${authState.pendingUtr} submitted and awaiting verification.`;
-        stEl.classList.remove('hidden');
-      } else {
-        stEl.classList.add('hidden');
-      }
-      trackEvent('pro_modal_open');
+    async function openLeaderboardModal() {
+      const modal = document.getElementById('leaderboardModal');
+      const body = document.getElementById('leaderboardBody');
+      if (!modal || !body) return;
       modal.classList.remove('hidden');
-    }
+      if (!sbClient) {
+        body.innerHTML = '<div class="text-xs text-slate-500 py-4 text-center">Connect Supabase to view the live leaderboard.</div>';
+        return;
+      }
+      body.innerHTML = '<div class="text-xs text-slate-500 py-4 text-center">Loading top JEE sprinters...</div>';
+      let { data, error } = await sbClient
+        .from('leaderboard')
+        .select('*')
+        .order('questions_solved', { ascending: false })
+        .limit(50);
 
-    let adminActiveTab = 'pending';
+      if (error) {
+        body.innerHTML = `<div class="text-xs text-rose-600 font-semibold">Run the updated supabase_setup.sql to enable the Leaderboard (${error.message}).</div>`;
+        return;
+      }
+      const rows = data || [];
+      if (!rows.length) {
+        body.innerHTML = '<div class="text-xs text-slate-500 py-6 text-center">No scores synced yet—solve a quiz and sign in to claim Rank #1!</div>';
+        return;
+      }
+      const myId = authState.user ? authState.user.id : null;
+      body.innerHTML = rows.map((r, idx) => {
+        const rank = idx + 1;
+        const medal = rank === 1 ? '🥇' : (rank === 2 ? '🥈' : (rank === 3 ? '🥉' : `#${rank}`));
+        const isMe = myId && r.id === myId;
+        return `
+          <div class="p-3 rounded-xl border flex items-center justify-between gap-2 ${isMe ? 'bg-indigo-50 border-indigo-300' : 'bg-slate-50 border-slate-200'}">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-7 text-center font-extrabold text-sm shrink-0">${medal}</div>
+              <div class="min-w-0">
+                <div class="font-bold text-xs text-slate-900 truncate">${r.name || 'Sprinter'}${isMe ? ' (You)' : ''}</div>
+                <div class="text-[10px] text-slate-500">${r.target_exam || 'JEE'} ${r.target_year || ''} · 🔥 ${r.streak_days || 0}d · ${r.accuracy_pct || 0}% acc</div>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-sm font-extrabold text-indigo-700">${r.questions_solved || 0}</div>
+              <div class="text-[10px] text-slate-500">Qs solved</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
 
     async function openAdminModal() {
       const modal = document.getElementById('adminModal');
       const body = document.getElementById('adminModalBody');
       if (!modal || !body || !sbClient) return;
-      body.innerHTML = '<div class="text-xs text-slate-500 py-4 text-center">Loading owner stats &amp; requests...</div>';
+      body.innerHTML = '<div class="text-xs text-slate-500 py-4 text-center">Loading users...</div>';
       modal.classList.remove('hidden');
 
-      const [reqRes, profRes] = await Promise.all([
-        sbClient.from('payment_requests').select('*').order('created_at', { ascending: false }).limit(200),
-        sbClient.from('user_profiles').select('id, email, is_pro, pro_activated_at, updated_at').order('updated_at', { ascending: false }).limit(500)
-      ]);
+      const { data: profiles, error } = await sbClient
+        .from('user_profiles')
+        .select('id, email, display_name, target_exam, target_year, questions_solved, updated_at')
+        .order('updated_at', { ascending: false })
+        .limit(500);
 
-      if (reqRes.error && profRes.error) {
-        body.innerHTML = `<div class="text-xs text-rose-600 font-semibold">Failed to load admin data: ${reqRes.error.message || profRes.error.message}</div>`;
+      if (error) {
+        body.innerHTML = `<div class="text-xs text-rose-600 font-semibold">Failed to load users: ${error.message}</div>`;
         return;
       }
 
-      const requests = reqRes.data || [];
-      const profiles = profRes.data || [];
-      const approvedReqs = requests.filter(r => r.status === 'approved');
-      const pendingReqs = requests.filter(r => r.status === 'pending');
-      const totalEarnings = approvedReqs.reduce((s, r) => s + (Number(r.amount_inr) || 0), 0);
-      const pendingAmount = pendingReqs.reduce((s, r) => s + (Number(r.amount_inr) || 0), 0);
-      const totalUsers = profiles.length;
-      const proUsers = profiles.filter(p => p.is_pro).length;
-      const freeUsers = Math.max(0, totalUsers - proUsers);
-      const convRate = totalUsers ? ((proUsers / totalUsers) * 100).toFixed(1) : '0.0';
-
+      const list = profiles || [];
       const fmtDate = (iso) => {
         if (!iso) return '—';
         try { return new Date(iso).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); }
         catch { return iso; }
       };
 
-      const renderReqCard = (r) => `
-        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <div class="font-bold text-xs text-slate-900 truncate">${r.email || 'Unknown'}</div>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${r.status === 'approved' ? 'bg-emerald-100 text-emerald-700' : (r.status === 'rejected' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800')}">${r.status}</span>
-          </div>
-          <div class="flex items-center justify-between text-xs text-slate-600">
-            <span>UTR: <b class="select-all text-slate-900">${r.utr}</b> · <b>₹${r.amount_inr}</b></span>
-            <span class="text-[10px] text-slate-400">${fmtDate(r.created_at)}</span>
-          </div>
-          ${r.status === 'pending' ? `
-          <div class="flex gap-2">
-            <button type="button" data-adm-act="approve" data-req-id="${r.id}" data-uid="${r.user_id}" class="flex-1 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700">✓ Approve Pro</button>
-            <button type="button" data-adm-act="reject" data-req-id="${r.id}" data-uid="${r.user_id}" class="py-1.5 px-3 rounded-lg text-xs font-bold bg-rose-100 text-rose-700 hover:bg-rose-200">✕ Reject</button>
-          </div>` : ''}
-        </div>`;
-
-      const renderUserRow = (p) => `
-        <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <div class="font-bold text-xs text-slate-900 truncate">${p.email || p.id}</div>
-            <div class="text-[10px] text-slate-500">Active: ${fmtDate(p.updated_at)}</div>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${p.is_pro ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">${p.is_pro ? 'PRO' : 'FREE'}</span>
-            <button type="button" data-adm-user-toggle="${p.id}" data-next-pro="${p.is_pro ? 'false' : 'true'}" class="px-2 py-1 rounded-lg text-[10px] font-bold ${p.is_pro ? 'bg-rose-100 text-rose-700 hover:bg-rose-200' : 'bg-indigo-600 text-white hover:bg-indigo-700'}">${p.is_pro ? 'Revoke' : 'Grant Pro'}</button>
-          </div>
-        </div>`;
-
-      const listHtml = adminActiveTab === 'pending'
-        ? (pendingReqs.length ? pendingReqs.map(renderReqCard).join('') : '<div class="text-xs text-slate-500 py-3 text-center">No pending UTR requests right now.</div>')
-        : adminActiveTab === 'all_payments'
-          ? (requests.length ? requests.map(renderReqCard).join('') : '<div class="text-xs text-slate-500 py-3 text-center">No payment requests yet.</div>')
-          : (profiles.length ? profiles.map(renderUserRow).join('') : '<div class="text-xs text-slate-500 py-3 text-center">No registered user profiles yet.</div>');
-
       body.innerHTML = `
-        <div class="grid grid-cols-2 gap-2.5">
-          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
-            <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Total Earnings</div>
-            <div class="text-xl font-extrabold text-emerald-900 mt-0.5">₹${totalEarnings.toLocaleString('en-IN')}</div>
-            <div class="text-[11px] text-emerald-700">${approvedReqs.length} approved order${approvedReqs.length === 1 ? '' : 's'}</div>
+        <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-between">
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-indigo-700">Total Signed-Up Users</div>
+            <div class="text-2xl font-extrabold text-indigo-900 mt-0.5">${list.length}</div>
           </div>
-          <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200">
-            <div class="text-[10px] font-bold uppercase tracking-wider text-indigo-700">Total Users</div>
-            <div class="text-xl font-extrabold text-indigo-900 mt-0.5">${totalUsers}</div>
-            <div class="text-[11px] text-indigo-700">${proUsers} Pro · ${freeUsers} Free</div>
-          </div>
-          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
-            <div class="text-[10px] font-bold uppercase tracking-wider text-amber-700">Pending UTRs</div>
-            <div class="text-xl font-extrabold text-amber-900 mt-0.5">${pendingReqs.length}</div>
-            <div class="text-[11px] text-amber-700">₹${pendingAmount.toLocaleString('en-IN')} awaiting</div>
-          </div>
-          <div class="p-3 rounded-xl bg-slate-100 border border-slate-200">
-            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-600">Conversion</div>
-            <div class="text-xl font-extrabold text-slate-900 mt-0.5">${convRate}%</div>
-            <div class="text-[11px] text-slate-600">${proUsers} of ${totalUsers} upgraded</div>
-          </div>
+          <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">Open Testing Mode</span>
         </div>
-
-        <div class="flex gap-1.5 pt-1">
-          <button type="button" data-adm-tab="pending" class="flex-1 py-1.5 rounded-lg text-xs font-bold ${adminActiveTab === 'pending' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">Pending (${pendingReqs.length})</button>
-          <button type="button" data-adm-tab="all_payments" class="flex-1 py-1.5 rounded-lg text-xs font-bold ${adminActiveTab === 'all_payments' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">Payments (${requests.length})</button>
-          <button type="button" data-adm-tab="users" class="flex-1 py-1.5 rounded-lg text-xs font-bold ${adminActiveTab === 'users' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">Users (${totalUsers})</button>
+        <div class="space-y-2">
+          ${list.length ? list.map(p => `
+            <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-bold text-xs text-slate-900 truncate">${p.display_name ? `${p.display_name} (${p.email || 'Phone'})` : (p.email || p.id)}</div>
+                <div class="text-[10px] text-slate-500">${p.target_exam || 'JEE'} ${p.target_year || ''} · ${p.questions_solved || 0} Qs solved</div>
+              </div>
+              <div class="text-[10px] text-slate-500 shrink-0">${fmtDate(p.updated_at)}</div>
+            </div>
+          `).join('') : '<div class="text-xs text-slate-500 py-3 text-center">No registered users yet.</div>'}
         </div>
-
-        <div class="space-y-2">${listHtml}</div>
       `;
+    }
 
-      body.querySelectorAll('[data-adm-tab]').forEach(tabBtn => {
-        tabBtn.addEventListener('click', () => {
-          adminActiveTab = tabBtn.dataset.admTab;
-          openAdminModal();
-        });
-      });
+    let deferredInstallPrompt = null;
+    const INSTALL_DISMISS_KEY = 'jee_install_dismissed_at';
 
-      const showAdminErr = (msg) => {
-        let errEl = body.querySelector('#adminActionErr');
-        if (!errEl) {
-          errEl = document.createElement('div');
-          errEl.id = 'adminActionErr';
-          errEl.className = 'p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700';
-          body.prepend(errEl);
+    function isAppStandalone() {
+      return Boolean(
+        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+        window.navigator.standalone === true
+      );
+    }
+
+    function openInstallPopup(forceShow = false) {
+      if (isAppStandalone()) return;
+      if (!forceShow) {
+        const last = Number(localStorage.getItem(INSTALL_DISMISS_KEY) || 0);
+        if (last && (Date.now() - last) < 3 * 24 * 60 * 60 * 1000) return;
+      }
+      const popup = document.getElementById('installAppPopup');
+      const tip = document.getElementById('installManualTip');
+      const triggerBtn = document.getElementById('triggerInstallAppBtn');
+      if (!popup) return;
+
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent || '');
+      if (deferredInstallPrompt) {
+        if (tip) tip.classList.add('hidden');
+        if (triggerBtn) triggerBtn.classList.remove('hidden');
+      } else if (isIos) {
+        if (tip) {
+          tip.innerHTML = 'On iPhone/iPad: tap the <b>Share</b> icon at the bottom of Safari, then tap <b>Add to Home Screen</b>.';
+          tip.classList.remove('hidden');
         }
-        errEl.textContent = msg;
+        if (triggerBtn) triggerBtn.classList.add('hidden');
+      } else {
+        if (tip) {
+          tip.innerHTML = 'Tap your browser <b>⋮ menu</b> (top-right) and choose <b>Install app</b> or <b>Add to Home screen</b>.';
+          tip.classList.remove('hidden');
+        }
+        if (triggerBtn) triggerBtn.classList.add('hidden');
+      }
+      popup.classList.remove('hidden');
+    }
+
+    function initInstallPopup() {
+      const headerBtn = document.getElementById('openInstallBtn');
+      if (!isAppStandalone() && headerBtn) headerBtn.classList.remove('hidden');
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (headerBtn && !isAppStandalone()) headerBtn.classList.remove('hidden');
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        if (headerBtn) headerBtn.classList.add('hidden');
+        document.getElementById('installAppPopup')?.classList.add('hidden');
+      });
+
+      headerBtn?.addEventListener('click', () => openInstallPopup(true));
+      const dismiss = () => {
+        localStorage.setItem(INSTALL_DISMISS_KEY, String(Date.now()));
+        document.getElementById('installAppPopup')?.classList.add('hidden');
       };
+      document.getElementById('closeInstallPopupBtn')?.addEventListener('click', dismiss);
+      document.getElementById('dismissInstallPopupBtn')?.addEventListener('click', dismiss);
 
-      body.querySelectorAll('[data-adm-act]').forEach(btn => {
-        btn.addEventListener('click', async () => {
-          const act = btn.dataset.admAct;
-          const reqId = Number(btn.dataset.reqId);
-          const uid = btn.dataset.uid;
-          btn.disabled = true;
-          btn.textContent = 'Saving...';
-          if (act === 'approve') {
-            const { error: e1 } = await sbClient.from('payment_requests').update({ status: 'approved', reviewed_at: new Date().toISOString() }).eq('id', reqId);
-            if (e1) { btn.disabled = false; btn.textContent = '✓ Approve Pro'; showAdminErr('Approve error: ' + e1.message); return; }
-            const { error: e2 } = await sbClient.from('user_profiles').update({ is_pro: true, pro_activated_at: new Date().toISOString() }).eq('id', uid);
-            if (e2) { btn.disabled = false; btn.textContent = '✓ Approve Pro'; showAdminErr('Profile update error: ' + e2.message); return; }
-          } else {
-            const { error: e1 } = await sbClient.from('payment_requests').update({ status: 'rejected', reviewed_at: new Date().toISOString() }).eq('id', reqId);
-            if (e1) { btn.disabled = false; btn.textContent = '✕ Reject'; showAdminErr('Reject error: ' + e1.message); return; }
-          }
-          if (authState.user && uid === authState.user.id) { await syncCloudLoad(); }
-          openAdminModal();
-        });
+      document.getElementById('triggerInstallAppBtn')?.addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        try { await deferredInstallPrompt.userChoice; } catch (e) {}
+        deferredInstallPrompt = null;
+        document.getElementById('installAppPopup')?.classList.add('hidden');
       });
 
-      body.querySelectorAll('[data-adm-user-toggle]').forEach(btn => {
-        btn.addEventListener('click', async () => {
-          const uid = btn.dataset.admUserToggle;
-          const nextPro = btn.dataset.nextPro === 'true';
-          const origTxt = btn.textContent;
-          btn.disabled = true;
-          btn.textContent = '...';
-          const { error } = await sbClient.from('user_profiles').update({
-            is_pro: nextPro,
-            pro_activated_at: nextPro ? new Date().toISOString() : null
-          }).eq('id', uid);
-          if (error) {
-            btn.disabled = false;
-            btn.textContent = origTxt;
-            showAdminErr('Update failed: ' + error.message);
-            return;
-          }
-          if (authState.user && uid === authState.user.id) { await syncCloudLoad(); }
-          openAdminModal();
-        });
-      });
+      if (!isAppStandalone()) {
+        setTimeout(() => openInstallPopup(false), 2500);
+      }
     }
 
     function initCommercialLayer() {
       initGa4();
+      initInstallPopup();
       const cfg = window.APP_CONFIG || {};
-      const url = (cfg.SUPABASE_URL || '').trim();
-      const key = (cfg.SUPABASE_ANON_KEY || '').trim();
-      if (url && key && window.supabase && typeof window.supabase.createClient === 'function') {
-        sbClient = window.supabase.createClient(url, key);
+      if (window.supabase && cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY) {
+        sbClient = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
         authState.enabled = true;
         sbClient.auth.getSession().then(({ data }) => {
           authState.user = data && data.session ? data.session.user : null;
@@ -2783,9 +2775,7 @@
         sbClient.auth.onAuthStateChange((_ev, session) => {
           authState.user = session ? session.user : null;
           updateAuthUI();
-          if (authState.user) {
-            syncCloudLoad().then(() => showTrialWelcomeToast());
-          }
+          if (authState.user) syncCloudLoad();
         });
       } else {
         authState.enabled = false;
@@ -2793,33 +2783,154 @@
       }
 
       const authModal = document.getElementById('authModal');
-      const proModal = document.getElementById('proModal');
       const adminModal = document.getElementById('adminModal');
-      document.getElementById('openAuthBtn')?.addEventListener('click', () => {
-        if (!isCommercialActive()) {
-          const msg = document.getElementById('authMsgBox');
-          if (msg) {
-            msg.className = 'text-xs font-semibold rounded-xl p-2.5 bg-amber-50 text-amber-800 border border-amber-200';
-            msg.textContent = 'Supabase keys not configured yet in APP_CONFIG.';
-            msg.classList.remove('hidden');
-          }
-        }
-        authModal?.classList.remove('hidden');
-      });
+      const lbModal = document.getElementById('leaderboardModal');
+      document.getElementById('openAuthBtn')?.addEventListener('click', () => authModal?.classList.remove('hidden'));
       document.getElementById('closeAuthModalBtn')?.addEventListener('click', () => authModal?.classList.add('hidden'));
-      document.getElementById('openProBtn')?.addEventListener('click', openProModal);
-      document.getElementById('closeProModalBtn')?.addEventListener('click', () => proModal?.classList.add('hidden'));
       document.getElementById('openAdminBtn')?.addEventListener('click', openAdminModal);
       document.getElementById('closeAdminModalBtn')?.addEventListener('click', () => adminModal?.classList.add('hidden'));
-      document.getElementById('trialBannerUpgradeBtn')?.addEventListener('click', openProModal);
-      document.getElementById('closeTrialToastBtn')?.addEventListener('click', () => document.getElementById('trialWelcomeToast')?.classList.add('hidden'));
       document.getElementById('refreshAdminModalBtn')?.addEventListener('click', openAdminModal);
-      if (window.matchMedia) {
-        const mq = window.matchMedia('(prefers-color-scheme: dark)');
-        const onSysTheme = () => { if ((state.theme || 'auto') === 'auto') applyThemeAndTimerUI(); };
-        if (mq.addEventListener) mq.addEventListener('change', onSysTheme);
-        else if (mq.addListener) mq.addListener(onSysTheme);
-      }
+      document.getElementById('openLeaderboardBtn')?.addEventListener('click', openLeaderboardModal);
+      document.getElementById('refreshLeaderboardBtn')?.addEventListener('click', openLeaderboardModal);
+      document.getElementById('closeLeaderboardBtn')?.addEventListener('click', () => lbModal?.classList.add('hidden'));
+      document.getElementById('authSyncNowBtn')?.addEventListener('click', async () => { await syncCloudSave(); await syncCloudLoad(); });
+
+      // Auth Tab Switching (Email OTP / Phone OTP / Password)
+      document.querySelectorAll('.auth-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.authTab;
+          document.querySelectorAll('.auth-tab-btn').forEach(b => {
+            b.className = b.dataset.authTab === tab
+              ? 'auth-tab-btn py-2 rounded-xl bg-indigo-600 text-white'
+              : 'auth-tab-btn py-2 rounded-xl bg-slate-100 text-slate-700';
+          });
+          document.getElementById('authTabEmail')?.classList.toggle('hidden', tab !== 'email');
+          document.getElementById('authTabPhone')?.classList.toggle('hidden', tab !== 'phone');
+          document.getElementById('authTabPass')?.classList.toggle('hidden', tab !== 'pass');
+        });
+      });
+
+      const showAuthMsg = (txt, ok) => {
+        const m = document.getElementById('authMsgBox');
+        if (!m) return;
+        m.className = `text-xs font-semibold rounded-xl p-2.5 ${ok ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}`;
+        m.textContent = txt;
+        m.classList.remove('hidden');
+      };
+
+      // Email OTP
+      document.getElementById('authSendEmailOtpBtn')?.addEventListener('click', async () => {
+        if (!sbClient) return showAuthMsg('Supabase not configured.', false);
+        const email = document.getElementById('authOtpEmailInput').value.trim();
+        if (!email) return showAuthMsg('Enter your email address first.', false);
+        const { error } = await sbClient.auth.signInWithOtp({ email });
+        if (error) showAuthMsg(error.message, false);
+        else {
+          document.getElementById('authEmailOtpBox')?.classList.remove('hidden');
+          showAuthMsg('OTP sent! Check your Gmail inbox and enter the 6-digit code.', true);
+        }
+      });
+
+      document.getElementById('authVerifyEmailOtpBtn')?.addEventListener('click', async () => {
+        if (!sbClient) return;
+        const email = document.getElementById('authOtpEmailInput').value.trim();
+        const token = document.getElementById('authEmailOtpCode').value.trim();
+        if (!token) return showAuthMsg('Enter the 6-digit OTP from your email.', false);
+        const { error } = await sbClient.auth.verifyOtp({ email, token, type: 'email' });
+        if (error) showAuthMsg(error.message, false);
+        else showAuthMsg('Verified & signed in!', true);
+      });
+
+      // Phone OTP
+      const normalizePhone = (raw) => {
+        const cleaned = raw.replace(/[\s\-()]/g, '');
+        if (/^\d{10}$/.test(cleaned)) return '+91' + cleaned;
+        return cleaned.startsWith('+') ? cleaned : '+' + cleaned;
+      };
+
+      document.getElementById('authSendPhoneOtpBtn')?.addEventListener('click', async () => {
+        if (!sbClient) return showAuthMsg('Supabase not configured.', false);
+        const phone = normalizePhone(document.getElementById('authPhoneInput').value.trim());
+        if (phone.length < 10) return showAuthMsg('Enter a valid 10-digit mobile number.', false);
+        const { error } = await sbClient.auth.signInWithOtp({ phone });
+        if (error) showAuthMsg(error.message, false);
+        else {
+          document.getElementById('authPhoneOtpBox')?.classList.remove('hidden');
+          showAuthMsg(`SMS OTP sent to ${phone}! Enter the 6-digit code.`, true);
+        }
+      });
+
+      document.getElementById('authVerifyPhoneOtpBtn')?.addEventListener('click', async () => {
+        if (!sbClient) return;
+        const phone = normalizePhone(document.getElementById('authPhoneInput').value.trim());
+        const token = document.getElementById('authPhoneOtpCode').value.trim();
+        if (!token) return showAuthMsg('Enter the 6-digit SMS OTP.', false);
+        const { error } = await sbClient.auth.verifyOtp({ phone, token, type: 'sms' });
+        if (error) showAuthMsg(error.message, false);
+        else showAuthMsg('Phone verified & signed in!', true);
+      });
+
+      // Password Auth
+      document.getElementById('authSignInBtn')?.addEventListener('click', async () => {
+        if (!sbClient) return showAuthMsg('Supabase not configured.', false);
+        const email = document.getElementById('authEmailInput').value.trim();
+        const password = document.getElementById('authPasswordInput').value;
+        const { error } = await sbClient.auth.signInWithPassword({ email, password });
+        if (error) showAuthMsg(error.message, false);
+        else showAuthMsg('Signed in!', true);
+      });
+
+      document.getElementById('authSignUpBtn')?.addEventListener('click', async () => {
+        if (!sbClient) return showAuthMsg('Supabase not configured.', false);
+        const email = document.getElementById('authEmailInput').value.trim();
+        const password = document.getElementById('authPasswordInput').value;
+        const { error } = await sbClient.auth.signUp({ email, password });
+        if (error) showAuthMsg(error.message, false);
+        else showAuthMsg('Account created! Verify your email if prompted, then log in.', true);
+      });
+
+      document.getElementById('authGoogleBtn')?.addEventListener('click', async () => {
+        if (!sbClient) return showAuthMsg('Supabase not configured.', false);
+        const { error } = await sbClient.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin + window.location.pathname } });
+        if (error) showAuthMsg(error.message, false);
+      });
+
+      document.getElementById('saveProfileBtn')?.addEventListener('click', async () => {
+        authState.profile = {
+          display_name: (document.getElementById('profileNameInput')?.value || '').trim(),
+          target_exam: document.getElementById('profileExamSelect')?.value || 'JEE Main',
+          target_year: document.getElementById('profileYearSelect')?.value || '2027',
+          city: (document.getElementById('profileCityInput')?.value || '').trim()
+        };
+        updateAuthUI();
+        await syncCloudSave();
+        const msg = document.getElementById('profileSaveMsg');
+        if (msg) {
+          msg.textContent = '✓ Profile & stats saved to Leaderboard!';
+          msg.classList.remove('hidden');
+          setTimeout(() => msg.classList.add('hidden'), 2500);
+        }
+      });
+
+      document.getElementById('authLogoutBtn')?.addEventListener('click', async () => {
+        if (sbClient) await sbClient.auth.signOut();
+        authState.user = null;
+        updateAuthUI();
+        renderHome();
+      });
+
+      document.getElementById('examDateInput')?.addEventListener('change', (e) => {
+        state.examDate = e.target.value || '2027-01-22';
+        saveProgress();
+        applyThemeAndTimerUI();
+      });
+
+      document.getElementById('printCheatSheetBtn')?.addEventListener('click', () => {
+        const blurred = document.querySelectorAll('#idleCheatList .cheat-blur');
+        blurred.forEach(el => el.classList.remove('cheat-blur'));
+        window.print();
+      });
+
       document.getElementById('shareScoreBtn')?.addEventListener('click', async () => {
         const title = document.getElementById('resultQuizTitle')?.textContent?.trim() || 'JEE Formula Sprint';
         const score = document.getElementById('resultScoreBig')?.textContent?.trim() || '';
@@ -2838,86 +2949,48 @@
           }
         } catch (e) {}
       });
-      document.getElementById('authUpgradeFromAccBtn')?.addEventListener('click', () => { authModal?.classList.add('hidden'); openProModal(); });
-      document.getElementById('proGoLoginBtn')?.addEventListener('click', () => { proModal?.classList.add('hidden'); authModal?.classList.remove('hidden'); });
-      document.getElementById('authSyncNowBtn')?.addEventListener('click', async () => { await syncCloudSave(); await syncCloudLoad(); });
 
-      const showAuthMsg = (txt, ok) => {
-        const m = document.getElementById('authMsgBox');
-        if (!m) return;
-        m.className = `text-xs font-semibold rounded-xl p-2.5 ${ok ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}`;
-        m.textContent = txt;
-        m.classList.remove('hidden');
-      };
-
-      document.getElementById('authSignInBtn')?.addEventListener('click', async () => {
-        if (!sbClient) return showAuthMsg('Add SUPABASE_URL & SUPABASE_ANON_KEY in APP_CONFIG first.', false);
-        const email = document.getElementById('authEmailInput').value.trim();
-        const password = document.getElementById('authPasswordInput').value;
-        const { error } = await sbClient.auth.signInWithPassword({ email, password });
-        if (error) showAuthMsg(error.message, false);
-        else { showAuthMsg('Signed in!', true); authModal?.classList.add('hidden'); }
+      document.getElementById('challengeFriendBtn')?.addEventListener('click', async () => {
+        const qid = state.currentQuizId || '';
+        const title = document.getElementById('resultQuizTitle')?.textContent?.trim() || 'JEE Formula Sprint';
+        const scoreRaw = document.getElementById('resultScoreBig')?.textContent?.trim() || '0 / 25';
+        const parts = scoreRaw.split('/').map(s => s.trim());
+        const target = parts[0] || '0';
+        const total = parts[1] || '25';
+        const url = `${window.location.origin}${window.location.pathname}?challenge=${encodeURIComponent(qid)}&target=${encodeURIComponent(target)}&total=${encodeURIComponent(total)}`;
+        const msg = `⚔️ I scored ${target}/${total} on "${title}" in JEE Formula Sprint! Think you can beat my score?\n${url}`;
+        const btn = document.getElementById('challengeFriendBtn');
+        try {
+          if (navigator.share) {
+            await navigator.share({ title: 'JEE Formula Sprint Challenge', text: msg, url });
+          } else if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(msg);
+            if (btn) { const orig = btn.textContent; btn.textContent = '✓ Link Copied!'; setTimeout(() => { btn.textContent = orig; }, 1800); }
+          }
+        } catch (e) {}
       });
 
-      document.getElementById('authSignUpBtn')?.addEventListener('click', async () => {
-        if (!sbClient) return showAuthMsg('Add SUPABASE_URL & SUPABASE_ANON_KEY in APP_CONFIG first.', false);
-        const email = document.getElementById('authEmailInput').value.trim();
-        const password = document.getElementById('authPasswordInput').value;
-        const { error } = await sbClient.auth.signUp({ email, password });
-        if (error) showAuthMsg(error.message, false);
-        else showAuthMsg('Account created! Your 7-day full Pro preview starts now — log in to start!', true);
-      });
-
-      document.getElementById('authGoogleBtn')?.addEventListener('click', async () => {
-        if (!sbClient) return showAuthMsg('Add SUPABASE_URL & SUPABASE_ANON_KEY in APP_CONFIG first.', false);
-        const { error } = await sbClient.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.href } });
-        if (error) showAuthMsg(error.message, false);
-      });
-
-      document.getElementById('authLogoutBtn')?.addEventListener('click', async () => {
-        if (sbClient) await sbClient.auth.signOut();
-        authState.user = null;
-        authState.isPro = false;
-        updateAuthUI();
-        renderHome();
-      });
-
-      document.getElementById('proSubmitUtrBtn')?.addEventListener('click', async () => {
-        const utr = document.getElementById('proUtrInput').value.trim();
-        const stEl = document.getElementById('proStatusMsg');
-        if (!/^[a-zA-Z0-9]{10,22}$/.test(utr)) {
-          stEl.className = 'text-xs font-semibold rounded-xl p-2.5 bg-rose-50 text-rose-700 border border-rose-200';
-          stEl.textContent = 'Please enter a valid 12-digit UPI Transaction / UTR ID.';
-          stEl.classList.remove('hidden');
-          return;
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const chId = params.get('challenge');
+        if (chId) {
+          const chTarget = params.get('target') || '?';
+          const chTotal = params.get('total') || '25';
+          const qObj = (typeof findQuizById === 'function' ? findQuizById(chId) : null) || (typeof QUIZZES !== 'undefined' ? QUIZZES.find(q => q.id === chId) : null);
+          const banner = document.getElementById('incomingChallengeBanner');
+          const txt = document.getElementById('incomingChallengeText');
+          if (banner && txt && qObj) {
+            txt.textContent = `⚔️ Friend Challenge: Beat ${chTarget}/${chTotal} on "${qObj.title || chId}"!`;
+            banner.classList.remove('hidden');
+            document.getElementById('startChallengeBtn')?.addEventListener('click', () => {
+              banner.classList.add('hidden');
+              startQuiz(chId);
+            });
+            document.getElementById('dismissChallengeBtn')?.addEventListener('click', () => banner.classList.add('hidden'));
+          }
         }
-        if (!sbClient || !authState.user) return;
-        const utrBtn = document.getElementById('proSubmitUtrBtn');
-        if (utrBtn) { utrBtn.disabled = true; utrBtn.textContent = 'Submitting...'; }
-        const price = (window.APP_CONFIG && window.APP_CONFIG.PRO_PRICE_INR) || 99;
-        const { error } = await sbClient.from('payment_requests').insert({
-          user_id: authState.user.id,
-          email: authState.user.email,
-          utr,
-          amount_inr: price,
-          status: 'pending'
-        });
-        if (utrBtn) { utrBtn.disabled = false; utrBtn.textContent = 'Submit Payment for Verification'; }
-        if (error) {
-          stEl.className = 'text-xs font-semibold rounded-xl p-2.5 bg-rose-50 text-rose-700 border border-rose-200';
-          stEl.textContent = error.message;
-        } else {
-          authState.pendingUtr = utr;
-          trackEvent('utr_submitted', { amount: price });
-          stEl.className = 'text-xs font-semibold rounded-xl p-2.5 bg-emerald-50 text-emerald-700 border border-emerald-200';
-          stEl.textContent = `✓ UTR ${utr} received! Your Pro access will unlock as soon as the payment is verified.`;
-          updateAuthUI();
-        }
-        stEl.classList.remove('hidden');
-      });
+      } catch (e) {}
     }
-
-
     function renderHome() {
       updateGlobalStats();
       const grid = document.getElementById('quizGrid');
@@ -6087,9 +6160,23 @@ if ('serviceWorker' in navigator) {
   });
 }
 </script>
-  <div id="trialWelcomeToast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 max-w-md w-[92%] rounded-2xl bg-slate-900 text-white px-4 py-3 shadow-2xl border border-indigo-400/40 flex items-start justify-between gap-3">
-    <div id="trialWelcomeToastText" class="text-xs sm:text-sm leading-snug"></div>
-    <button id="closeTrialToastBtn" type="button" class="shrink-0 text-slate-400 hover:text-white text-xs font-bold px-1.5 py-0.5">✕</button>
+  <!-- Install App Popup -->
+  <div id="installAppPopup" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-sm w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-start gap-3">
+        <img src="./icon-192.png" alt="JEE Formula Sprint" onerror="this.style.display='none'" class="w-12 h-12 rounded-xl border border-slate-200 shrink-0" />
+        <div class="min-w-0 flex-1">
+          <h3 class="text-base font-bold text-slate-900">Install JEE Formula Sprint</h3>
+          <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">Add the app to your home screen for full-screen mode, instant loading &amp; offline access to all 4,525+ questions.</p>
+        </div>
+        <button id="closeInstallPopupBtn" type="button" class="text-slate-400 hover:text-slate-600 text-sm font-bold px-1">✕</button>
+      </div>
+      <div id="installManualTip" class="hidden rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-700 leading-relaxed"></div>
+      <div class="flex gap-2">
+        <button id="dismissInstallPopupBtn" type="button" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700">Not Now</button>
+        <button id="triggerInstallAppBtn" type="button" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs">📲 Install App</button>
+      </div>
+    </div>
   </div>
 </body>
 </html>
